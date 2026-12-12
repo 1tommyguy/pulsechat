@@ -26,11 +26,6 @@
               850: '#131923',
               800: '#1A2230',
               700: '#263144',
-            },
-            emeraldPulse: {
-              400: '#34D399',
-              500: '#10B981',
-              600: '#059669',
             }
           }
         }
@@ -44,16 +39,14 @@
       background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
       background-size: 20px 20px;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 h-screen w-screen flex flex-col">
 
-  <!-- AUTH SCREEN (SHOWN WHEN LOGGED OUT) -->
+  <!-- AUTH SCREEN -->
   <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-50 dark:bg-obsidian-950 flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="flex items-center gap-3 mb-6">
@@ -66,7 +59,6 @@
         </div>
       </div>
 
-      <!-- Auth Tabs -->
       <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-obsidian-850 rounded-xl mb-5">
         <button id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition">
           Log In
@@ -88,13 +80,24 @@
               <input id="auth-handle" type="text" placeholder="jordan_r" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Avatar Emoji</label>
-              <input id="auth-avatar" type="text" value="⚡" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center focus:outline-none focus:border-emerald-500" />
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gender</label>
+              <select id="auth-gender" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say" selected>Prefer not to say</option>
+              </select>
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number (Hidden until mutual add)</label>
-            <input id="auth-phone" type="tel" placeholder="+1 555 234 5678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
+              <input id="auth-phone" type="tel" placeholder="+15552345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Avatar</label>
+              <input id="auth-avatar" type="text" value="⚡" maxlength="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center focus:outline-none focus:border-emerald-500" />
+            </div>
           </div>
         </div>
 
@@ -119,7 +122,7 @@
   <!-- MAIN WORKSPACE -->
   <div id="app-shell" class="hidden flex-1 flex h-full w-full overflow-hidden">
 
-    <!-- SLIM LEFT RAIL (DESKTOP) -->
+    <!-- LEFT RAIL (DESKTOP) -->
     <aside class="hidden md:flex flex-col items-center justify-between w-16 py-4 bg-white dark:bg-obsidian-900 border-r border-slate-200 dark:border-obsidian-800 shrink-0">
       <div class="flex flex-col items-center gap-4">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white font-display font-bold text-lg shadow-md shadow-emerald-500/20">
@@ -137,6 +140,9 @@
           </button>
           <button onclick="openAddContactModal()" title="Add Contact by Phone or Handle" class="p-2.5 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </button>
+          <button onclick="openEditProfileModal()" title="Edit Your Profile & Bio" class="p-2.5 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
         </nav>
       </div>
@@ -157,23 +163,24 @@
     <!-- CONTENT COLUMNS -->
     <div class="flex-1 flex h-full overflow-hidden pb-14 md:pb-0">
 
-      <!-- COLUMN 1: WHATSAPP-STYLE CHAT SIDEBAR -->
+      <!-- COLUMN 1: CHATS SIDEBAR -->
       <section id="col-chat-list" class="w-full md:w-80 lg:w-88 bg-white dark:bg-obsidian-900 border-r border-slate-200 dark:border-obsidian-800 flex flex-col shrink-0">
-        <!-- Header (No phone number shown here) -->
         <div class="px-4 py-3.5 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
           <div>
             <h2 class="font-display font-bold text-lg tracking-tight">Chats</h2>
             <p id="header-handle" class="text-xs text-emerald-500 font-medium">@loading</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="openAddContactModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold flex items-center gap-1 transition">
-              <span>+ Contact</span>
+            <button onclick="openEditProfileModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-obsidian-800 text-xs font-medium transition">
+              Edit Profile
+            </button>
+            <button onclick="openAddContactModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold transition">
+              + Contact
             </button>
             <button onclick="openProfileDrawer(state.me?.id)" class="md:hidden w-8 h-8 rounded-full bg-obsidian-800 flex items-center justify-center text-sm" id="mobile-avatar-btn">😎</button>
           </div>
         </div>
 
-        <!-- Search & Filter Pills -->
         <div class="p-3 space-y-2.5 border-b border-slate-200 dark:border-obsidian-800">
           <input id="chat-search" oninput="renderChatList()" type="text" placeholder="Search people or chats..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-transparent focus:border-emerald-500/50 text-xs focus:outline-none" />
           <div class="flex gap-1.5 text-xs font-medium">
@@ -183,24 +190,20 @@
           </div>
         </div>
 
-        <!-- Chat List -->
         <div id="chat-list-container" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-obsidian-800/60"></div>
       </section>
 
-      <!-- COLUMN 2: ACTIVE PRIVATE THREAD -->
+      <!-- COLUMN 2: PRIVATE THREAD -->
       <section id="col-chat-thread" class="hidden md:flex flex-1 flex-col bg-slate-50 dark:bg-obsidian-950 chat-wallpaper border-r border-slate-200 dark:border-obsidian-800 relative">
-        <!-- Empty State -->
         <div id="thread-empty" class="flex-1 flex flex-col items-center justify-center text-center p-6">
           <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl mb-4">💬</div>
           <h3 class="font-display font-bold text-lg">Private Encrypted-Feel Chats</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1.5 leading-relaxed">
-            Select a contact or discover someone on the live public feed. Non-contacts are capped at 2 intro messages with phone numbers hidden until mutual add.
+            Select a chat or add someone by phone number / @handle. Non-contacts are capped at 2 intro messages with phone numbers hidden until mutual add.
           </p>
         </div>
 
-        <!-- Active Thread Container -->
         <div id="thread-active" class="hidden flex-1 flex flex-col h-full">
-          <!-- Thread Top Bar (Clean: Name & Mutual Status only, no phone number) -->
           <div class="px-4 py-3 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <button onclick="closeMobileThread()" class="md:hidden p-1.5 -ml-1.5 rounded-lg text-slate-400 hover:text-white">
@@ -227,15 +230,12 @@
             </div>
           </div>
 
-          <!-- Privacy / 2-Message Cap Banner -->
           <div id="thread-limit-banner" class="hidden px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2 text-xs">
             <span id="thread-limit-text" class="text-amber-300">Non-contact mode: 2 intro messages max. Phone number hidden until both add each other.</span>
           </div>
 
-          <!-- Messages Scroll Area -->
           <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
 
-          <!-- Composer -->
           <form onsubmit="handleSendMessage(event)" class="p-3 bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center gap-2">
             <input id="message-input" type="text" placeholder="Write a message..." class="flex-1 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:opacity-50" />
             <button id="message-send-btn" type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 hover:scale-105 transition disabled:opacity-40">
@@ -245,7 +245,7 @@
         </div>
       </section>
 
-      <!-- COLUMN 3: X-STYLE LIVE PUBLIC PULSE FEED -->
+      <!-- COLUMN 3: PUBLIC PULSE FEED -->
       <section id="col-feed" class="hidden md:flex w-full md:w-96 lg:w-[420px] bg-white dark:bg-obsidian-900 flex-col shrink-0">
         <div class="px-4 py-3.5 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
           <div class="flex items-center gap-2">
@@ -255,7 +255,6 @@
           <span class="text-[11px] font-mono text-slate-400">LIVE FEED</span>
         </div>
 
-        <!-- Post Composer -->
         <form onsubmit="handleCreatePost(event)" class="p-3.5 border-b border-slate-200 dark:border-obsidian-800 space-y-2.5">
           <div class="flex gap-3">
             <div id="composer-avatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-base shrink-0">😎</div>
@@ -269,12 +268,11 @@
           </div>
         </form>
 
-        <!-- Feed List -->
         <div id="feed-container" class="flex-1 overflow-y-auto divide-y divide-slate-200 dark:divide-obsidian-800"></div>
       </section>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
+    <!-- MOBILE BOTTOM NAV -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-around z-30">
       <button onclick="setMobileTab('chats')" id="mob-tab-chats" class="flex flex-col items-center gap-0.5 text-emerald-500 text-xs font-semibold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -291,7 +289,7 @@
     </nav>
   </div>
 
-  <!-- WHATSAPP-STYLE PROFILE & POSTS DRAWER -->
+  <!-- PROFILE & ACTIVITY DRAWER -->
   <div id="profile-drawer" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end">
     <div class="w-full max-w-md bg-white dark:bg-obsidian-900 h-full flex flex-col border-l border-slate-200 dark:border-obsidian-800 shadow-2xl">
       <div class="px-4 py-3.5 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
@@ -302,6 +300,49 @@
     </div>
   </div>
 
+  <!-- EDIT PROFILE MODAL -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-base">Edit Your Profile</h3>
+        <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleSaveProfile(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Display Name</label>
+          <input id="edit-name" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Gender</label>
+            <select id="edit-gender" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Avatar Emoji</label>
+            <input id="edit-avatar" type="text" maxlength="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Phone Number</label>
+          <input id="edit-phone" type="tel" required class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Bio / About</label>
+          <textarea id="edit-about" rows="3" maxlength="200" placeholder="Write your bio..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm resize-none"></textarea>
+        </div>
+        <p id="edit-profile-msg" class="text-xs hidden"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
+          Save Profile Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- ADD CONTACT MODAL -->
   <div id="add-contact-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 rounded-2xl p-5 shadow-2xl">
@@ -309,28 +350,22 @@
         <h3 class="font-display font-bold text-base">Add Contact</h3>
         <button onclick="closeAddContactModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-slate-400 mb-3">Enter a user's exact phone number or @handle to add them to your contacts.</p>
+      <p class="text-xs text-slate-400 mb-3">Enter a user's phone number (e.g. +15552345678) or @handle.</p>
       <form onsubmit="handleAddContactByQuery(event)" class="space-y-3">
-        <input id="contact-lookup-input" type="text" required placeholder="+1 555 234 5678 or @handle" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+        <input id="contact-lookup-input" type="text" required placeholder="+15552345678 or @handle" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
         <p id="contact-lookup-msg" class="text-xs hidden"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
-          Save Contact
+          Find & Add Contact
         </button>
       </form>
     </div>
   </div>
 
   <script>
-    // ==========================================
-    // 1. LIVE SUPABASE CLIENT CONFIGURATION
-    // ==========================================
     const SUPABASE_URL = 'https://etdesyebgvuppklsgsmt.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_mTxxsetaIVkUi_s9a7SjJw_hXG88EB2';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ==========================================
-    // 2. APPLICATION STATE
-    // ==========================================
     const state = {
       authMode: 'login',
       me: null,
@@ -348,9 +383,6 @@
       realtimeReady: false
     };
 
-    // ==========================================
-    // 3. AUTHENTICATION FLOW
-    // ==========================================
     function switchAuthMode(mode) {
       state.authMode = mode;
       const isSignup = mode === 'signup';
@@ -378,11 +410,12 @@
       try {
         if (state.authMode === 'signup') {
           const displayName = document.getElementById('auth-name').value.trim() || 'Pulse User';
-          const handle = document.getElementById('auth-handle').value.trim().replace(/^@/, '').toLowerCase() || ('user_' + Math.floor(1000 + Math.random() * 9000));
+          const handle = document.getElementById('auth-handle').value.trim().replace(/^@+/, '').toLowerCase() || ('user_' + Math.floor(1000 + Math.random() * 9000));
+          const gender = document.getElementById('auth-gender').value;
           const avatar = document.getElementById('auth-avatar').value.trim() || '⚡';
           const phoneNumber = document.getElementById('auth-phone').value.trim();
 
-          if (!phoneNumber) throw new Error('Please enter your phone number.');
+          if (!phoneNumber) throw new Error('Please enter a phone number.');
 
           const { data, error } = await sb.auth.signUp({
             email,
@@ -391,6 +424,7 @@
               data: {
                 display_name: displayName,
                 handle,
+                gender,
                 avatar,
                 phone_number: phoneNumber
               }
@@ -398,7 +432,7 @@
           });
           if (error) throw error;
           if (!data.session) {
-            errEl.textContent = 'Account created! If email confirmation is still enabled in Supabase, turn it off or check your inbox.';
+            errEl.textContent = 'Account created. Turn OFF "Confirm email" in Supabase Auth settings so you can sign in immediately.';
             errEl.classList.remove('hidden');
             btn.disabled = false;
             return;
@@ -423,42 +457,62 @@
       document.getElementById('auth-screen').classList.remove('hidden');
     }
 
-    // ==========================================
-    // 4. DATA FETCHING & REALTIME SUBSCRIPTIONS
-    // ==========================================
+    async function ensureProfileExists(user) {
+      const { data: existing } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (existing) return existing;
+
+      const meta = user.user_metadata || {};
+      const fallbackPhone = meta.phone_number || ('+1' + String(Math.abs(hashCode(user.id))).padStart(10, '0').slice(0, 10));
+      const fallbackHandle = (meta.handle || ('user_' + user.id.slice(0, 8))).replace(/^@+/, '').toLowerCase();
+
+      const { data: created, error } = await sb
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          handle: fallbackHandle,
+          display_name: meta.display_name || user.email?.split('@')[0] || 'Pulse User',
+          avatar: meta.avatar || '😎',
+          about: meta.about || 'Hey there! I am using PulseChat.',
+          gender: meta.gender || 'Prefer not to say',
+          phone_number: fallbackPhone
+        }, { onConflict: 'id' })
+        .select()
+        .single();
+
+      if (error) console.error('Profile ensure error:', error.message);
+      return created;
+    }
+
+    function hashCode(s) {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+      return h;
+    }
+
     async function bootstrapUserSession(user) {
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
+      await ensureProfileExists(user);
       await refreshAllData(user.id);
       setupRealtime(user.id);
     }
 
     async function refreshAllData(myId) {
-      // Load privacy-filtered profiles via RPC
-      const { data: visibleProfiles } = await sb.rpc('get_visible_profiles');
+      const { data: visibleProfiles, error: profErr } = await sb.rpc('get_visible_profiles');
+      if (profErr) console.error('get_visible_profiles error:', profErr.message);
+
       state.profiles = visibleProfiles || [];
       state.me = state.profiles.find(p => p.id === myId) || null;
 
-      // Fallback if profile trigger took a moment
-      if (!state.me) {
-        const { data: ownRow } = await sb.from('profiles').select('*').eq('id', myId).single();
-        if (ownRow) {
-          state.me = ownRow;
-          state.profiles.push(ownRow);
-        }
-      }
-
-      // Load contacts
       const { data: contactRows } = await sb.from('contacts').select('*');
       state.contacts = contactRows || [];
 
-      // Load private messages
       const { data: msgRows } = await sb.from('messages').select('*').order('created_at', { ascending: true });
       state.messages = msgRows || [];
 
-      // Load public posts & interactions
-      const { data: postRows } = await sb.from('posts').select('*').order('created_at', { ascending: false });
+      const { data: postRows, error: postErr } = await sb.from('posts').select('*').order('created_at', { ascending: false });
+      if (postErr) console.error('posts load error:', postErr.message);
       state.posts = postRows || [];
 
       const { data: interRows } = await sb.from('post_interactions').select('*').order('created_at', { ascending: true });
@@ -492,9 +546,52 @@
       document.getElementById('composer-avatar').textContent = state.me.avatar || '😎';
     }
 
-    // ==========================================
-    // 5. CONTACT & PRIVACY HELPERS
-    // ==========================================
+    // EDIT PROFILE
+    function openEditProfileModal() {
+      if (!state.me) return;
+      document.getElementById('edit-name').value = state.me.display_name || '';
+      document.getElementById('edit-gender').value = state.me.gender || 'Prefer not to say';
+      document.getElementById('edit-avatar').value = state.me.avatar || '😎';
+      document.getElementById('edit-phone').value = state.me.phone_number || '';
+      document.getElementById('edit-about').value = state.me.about || '';
+      document.getElementById('edit-profile-msg').classList.add('hidden');
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('edit-profile-modal').classList.add('hidden');
+    }
+
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      if (!state.me) return;
+      const msgEl = document.getElementById('edit-profile-msg');
+      msgEl.classList.remove('hidden');
+
+      const { error } = await sb
+        .from('profiles')
+        .update({
+          display_name: document.getElementById('edit-name').value.trim(),
+          gender: document.getElementById('edit-gender').value,
+          avatar: document.getElementById('edit-avatar').value.trim() || '😎',
+          phone_number: document.getElementById('edit-phone').value.trim(),
+          about: document.getElementById('edit-about').value.trim()
+        })
+        .eq('id', state.me.id);
+
+      if (error) {
+        msgEl.className = 'text-xs text-rose-400';
+        msgEl.textContent = error.message;
+        return;
+      }
+
+      msgEl.className = 'text-xs text-emerald-400';
+      msgEl.textContent = 'Profile saved!';
+      await refreshAllData(state.me.id);
+      setTimeout(closeEditProfileModal, 500);
+    }
+
+    // CONTACTS & PRIVACY
     function getProfile(userId) {
       return state.profiles.find(p => p.id === userId) || {
         id: userId,
@@ -502,6 +599,7 @@
         handle: 'member',
         avatar: '👤',
         about: '',
+        gender: 'Prefer not to say',
         phone_number: null
       };
     }
@@ -528,13 +626,48 @@
     async function addContactById(otherId) {
       if (!state.me || !otherId || otherId === state.me.id) return;
       if (iAddedThem(otherId)) return;
-      await sb.from('contacts').insert({ user_id: state.me.id, contact_id: otherId });
+      const { error } = await sb.from('contacts').insert({ user_id: state.me.id, contact_id: otherId });
+      if (error) {
+        alert('Could not add contact: ' + error.message);
+        return;
+      }
       await refreshAllData(state.me.id);
     }
 
-    // ==========================================
-    // 6. PRIVATE MESSAGING UI & ACTIONS
-    // ==========================================
+    function openAddContactModal() {
+      document.getElementById('contact-lookup-input').value = '';
+      document.getElementById('add-contact-modal').classList.remove('hidden');
+      document.getElementById('contact-lookup-msg').classList.add('hidden');
+    }
+
+    function closeAddContactModal() {
+      document.getElementById('add-contact-modal').classList.add('hidden');
+    }
+
+    async function handleAddContactByQuery(e) {
+      e.preventDefault();
+      const raw = document.getElementById('contact-lookup-input').value.trim();
+      const msgEl = document.getElementById('contact-lookup-msg');
+      msgEl.classList.remove('hidden');
+
+      const { data, error } = await sb.rpc('find_user_for_contact', { lookup_query: raw });
+      if (error || !data || data.length === 0) {
+        msgEl.className = 'text-xs text-rose-400';
+        msgEl.textContent = 'No user found with that exact handle or phone number.';
+        return;
+      }
+
+      const match = data[0];
+      await addContactById(match.id);
+      msgEl.className = 'text-xs text-emerald-400';
+      msgEl.textContent = `Added ${match.display_name} (@${match.handle})!`;
+      setTimeout(() => {
+        closeAddContactModal();
+        openChatWith(match.id);
+      }, 600);
+    }
+
+    // CHATS
     function setChatFilter(filter) {
       state.chatFilter = filter;
       ['all', 'contacts', 'requests'].forEach(f => {
@@ -551,7 +684,6 @@
       if (!state.me) return;
       const q = document.getElementById('chat-search').value.trim().toLowerCase();
 
-      // Gather users who are either in contacts, have messaged with me, or match search
       const relevantIds = new Set();
       state.contacts.forEach(c => {
         if (c.user_id === state.me.id) relevantIds.add(c.contact_id);
@@ -561,11 +693,9 @@
         if (m.sender_id === state.me.id) relevantIds.add(m.receiver_id);
         if (m.receiver_id === state.me.id) relevantIds.add(m.sender_id);
       });
-      if (q) {
-        state.profiles.forEach(p => {
-          if (p.id !== state.me.id) relevantIds.add(p.id);
-        });
-      }
+      state.profiles.forEach(p => {
+        if (p.id !== state.me.id) relevantIds.add(p.id);
+      });
 
       let users = Array.from(relevantIds)
         .map(id => getProfile(id))
@@ -585,7 +715,7 @@
       }
 
       if (users.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No conversations here yet. Discover people on the Public Pulse feed or tap <b>+ Contact</b>.</div>`;
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No users found yet. Sign up with a second account or tap <b>+ Contact</b>.</div>`;
         return;
       }
 
@@ -625,7 +755,6 @@
       renderChatList();
       renderActiveThread();
 
-      // Mobile view switch
       if (window.innerWidth < 768) {
         document.getElementById('col-chat-list').classList.add('hidden');
         document.getElementById('col-feed').classList.add('hidden');
@@ -667,8 +796,7 @@
         ? 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400'
         : 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-400';
 
-      const addBtn = document.getElementById('thread-add-btn');
-      addBtn.classList.toggle('hidden', iAdded);
+      document.getElementById('thread-add-btn').classList.toggle('hidden', iAdded);
 
       const banner = document.getElementById('thread-limit-banner');
       const bannerText = document.getElementById('thread-limit-text');
@@ -740,9 +868,7 @@
       }
     }
 
-    // ==========================================
-    // 7. X-STYLE PUBLIC FEED (POSTS, REPOSTS, LIKES, COMMENTS)
-    // ==========================================
+    // FEED
     document.getElementById('post-input').addEventListener('input', function () {
       document.getElementById('post-char-count').textContent = `${this.value.length} / 280`;
     });
@@ -753,13 +879,18 @@
       const content = input.value.trim();
       if (!content || !state.me) return;
 
-      input.value = '';
-      document.getElementById('post-char-count').textContent = '0 / 280';
-
-      await sb.from('posts').insert({
+      const { error } = await sb.from('posts').insert({
         author_id: state.me.id,
         content
       });
+
+      if (error) {
+        alert('Failed to post: ' + error.message);
+        return;
+      }
+
+      input.value = '';
+      document.getElementById('post-char-count').textContent = '0 / 280';
       await refreshAllData(state.me.id);
     }
 
@@ -768,14 +899,13 @@
       const existing = state.interactions.find(
         i => i.post_id === postId && i.user_id === state.me.id && i.type === type
       );
-      if (existing) {
-        await sb.from('post_interactions').delete().eq('id', existing.id);
-      } else {
-        await sb.from('post_interactions').insert({
-          post_id: postId,
-          user_id: state.me.id,
-          type
-        });
+      const { error } = existing
+        ? await sb.from('post_interactions').delete().eq('id', existing.id)
+        : await sb.from('post_interactions').insert({ post_id: postId, user_id: state.me.id, type });
+
+      if (error) {
+        alert('Action failed: ' + error.message);
+        return;
       }
       await refreshAllData(state.me.id);
     }
@@ -786,13 +916,18 @@
       const commentText = input.value.trim();
       if (!commentText || !state.me) return;
 
-      input.value = '';
-      await sb.from('post_interactions').insert({
+      const { error } = await sb.from('post_interactions').insert({
         post_id: postId,
         user_id: state.me.id,
         type: 'comment',
         comment_text: commentText
       });
+
+      if (error) {
+        alert('Reply failed: ' + error.message);
+        return;
+      }
+      input.value = '';
       await refreshAllData(state.me.id);
     }
 
@@ -802,7 +937,6 @@
         container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No pulses yet. Post the first update above!</div>`;
         return;
       }
-
       container.innerHTML = state.posts.map(post => renderPostCard(post)).join('');
     }
 
@@ -835,7 +969,6 @@
 
               <p class="text-sm mt-1.5 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.content)}</p>
 
-              <!-- Action Row -->
               <div class="flex items-center justify-between mt-3 pt-1 text-xs text-slate-400">
                 <button onclick="toggleInteraction('${post.id}', 'like')" class="flex items-center gap-1 hover:text-rose-400 transition ${likedByMe ? 'text-rose-400 font-semibold' : ''}">
                   <span>${likedByMe ? '♥' : '♡'}</span>
@@ -856,7 +989,6 @@
                 ` : '<span></span>'}
               </div>
 
-              <!-- Inline Comments -->
               ${comments.length > 0 ? `
                 <div class="mt-2.5 pl-3 border-l-2 border-slate-200 dark:border-obsidian-700 space-y-1.5">
                   ${comments.map(c => {
@@ -876,9 +1008,7 @@
       `;
     }
 
-    // ==========================================
-    // 8. WHATSAPP-STYLE PROFILE DRAWER (WITH REPOSTS)
-    // ==========================================
+    // PROFILE DRAWER
     function openProfileDrawer(userId) {
       if (!userId) return;
       state.drawerUserId = userId;
@@ -904,7 +1034,6 @@
       const mutual = isMutualContact(user.id);
       const iAdded = iAddedThem(user.id);
 
-      // Combine user's original posts AND reposts made by this user
       const ownPosts = state.posts
         .filter(p => p.author_id === user.id)
         .map(p => ({ post: p, sortTime: new Date(p.created_at).getTime(), repostLabel: '' }));
@@ -931,7 +1060,7 @@
             ${escapeHtml(user.avatar)}
           </div>
           <h4 class="font-display font-bold text-xl">${escapeHtml(user.display_name)}</h4>
-          <p class="text-xs text-slate-400 mt-0.5">@${escapeHtml(user.handle)}</p>
+          <p class="text-xs text-slate-400 mt-0.5">@${escapeHtml(user.handle)} • ${escapeHtml(user.gender || 'Prefer not to say')}</p>
           <p class="text-xs text-slate-500 dark:text-slate-300 mt-3 max-w-xs mx-auto">${escapeHtml(user.about || 'Hey there! I am using PulseChat.')}</p>
 
           <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-xs font-mono">
@@ -939,8 +1068,12 @@
             <span>${(isMe || mutual) && user.phone_number ? escapeHtml(user.phone_number) : 'Phone hidden until mutual add'}</span>
           </div>
 
-          ${!isMe ? `
-            <div class="mt-4 flex justify-center gap-2">
+          <div class="mt-4 flex justify-center gap-2">
+            ${isMe ? `
+              <button onclick="closeProfileDrawer(); openEditProfileModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
+                Edit Profile & Bio
+              </button>
+            ` : `
               <button onclick="closeProfileDrawer(); openChatWith('${user.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
                 Message
               </button>
@@ -953,11 +1086,10 @@
                   ${mutual ? '✓ Mutual Contact' : '✓ Added (Pending Back)'}
                 </span>
               `}
-            </div>
-          ` : ''}
+            `}
+          </div>
         </div>
 
-        <!-- Tabs -->
         <div class="grid grid-cols-2 border-b border-slate-200 dark:border-obsidian-800 text-xs font-semibold">
           <button onclick="setDrawerTab('posts')" class="py-3 ${state.drawerTab === 'posts' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400'}">
             Posts & Reposts (${combinedTimeline.length})
@@ -978,45 +1110,6 @@
           }
         </div>
       `;
-    }
-
-    // ==========================================
-    // 9. ADD CONTACT MODAL & LAYOUT HELPERS
-    // ==========================================
-    function openAddContactModal() {
-      document.getElementById('add-contact-modal').classList.remove('hidden');
-      document.getElementById('contact-lookup-msg').classList.add('hidden');
-    }
-
-    function closeAddContactModal() {
-      document.getElementById('add-contact-modal').classList.add('hidden');
-    }
-
-    async function handleAddContactByQuery(e) {
-      e.preventDefault();
-      const raw = document.getElementById('contact-lookup-input').value.trim();
-      const msgEl = document.getElementById('contact-lookup-msg');
-      msgEl.classList.remove('hidden');
-
-      const cleanedHandle = raw.replace(/^@/, '').toLowerCase();
-      const match = state.profiles.find(p =>
-        p.id !== state.me.id &&
-        (p.handle.toLowerCase() === cleanedHandle || (p.phone_number && p.phone_number.replace(/\s+/g, '') === raw.replace(/\s+/g, '')))
-      );
-
-      if (!match) {
-        msgEl.className = 'text-xs text-rose-400';
-        msgEl.textContent = 'No user found with that exact handle or phone number.';
-        return;
-      }
-
-      await addContactById(match.id);
-      msgEl.className = 'text-xs text-emerald-400';
-      msgEl.textContent = `Added ${match.display_name}! Opening chat...`;
-      setTimeout(() => {
-        closeAddContactModal();
-        openChatWith(match.id);
-      }, 600);
     }
 
     function setDesktopView(view) {
@@ -1072,9 +1165,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ==========================================
-    // 10. INITIALIZE AUTH LISTENER
-    // ==========================================
     sb.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         bootstrapUserSession(session.user);
