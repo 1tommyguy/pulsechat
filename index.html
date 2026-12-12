@@ -168,7 +168,7 @@
         <div class="px-4 py-3.5 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
           <div>
             <h2 class="font-display font-bold text-lg tracking-tight">Chats</h2>
-            <p id="header-handle" class="text-xs text-emerald-500 font-medium">@loading</p>
+            <p id="header-handle" class="text-xs text-emerald-500 font-medium flex items-center gap-1">@loading</p>
           </div>
           <div class="flex items-center gap-1.5">
             <button onclick="openEditProfileModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-obsidian-800 text-xs font-medium transition">
@@ -204,25 +204,29 @@
         </div>
 
         <div id="thread-active" class="hidden flex-1 flex flex-col h-full">
-          <div class="px-4 py-3 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <button onclick="closeMobileThread()" class="md:hidden p-1.5 -ml-1.5 rounded-lg text-slate-400 hover:text-white">
+          <div class="px-4 py-3 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <button onclick="closeMobileThread()" class="md:hidden p-1.5 -ml-1.5 rounded-lg text-slate-400 hover:text-white shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-              <button onclick="openProfileDrawer(state.activeChatUserId)" class="flex items-center gap-3 text-left group">
-                <div id="thread-avatar" class="w-10 h-10 rounded-full bg-obsidian-800 flex items-center justify-center text-lg">👤</div>
-                <div>
+              <button onclick="openProfileDrawer(state.activeChatUserId)" class="flex items-center gap-3 text-left group min-w-0">
+                <div id="thread-avatar" class="w-10 h-10 rounded-full bg-obsidian-800 flex items-center justify-center text-lg shrink-0">👤</div>
+                <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span id="thread-name" class="font-semibold text-sm group-hover:text-emerald-400 transition">User</span>
-                    <span id="thread-badge" class="text-[10px] px-2 py-0.5 rounded-full font-medium"></span>
+                    <span id="thread-name" class="font-semibold text-sm group-hover:text-emerald-400 transition truncate">User</span>
+                    <span id="thread-verified"></span>
+                    <span id="thread-badge" class="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0"></span>
                   </div>
-                  <p id="thread-sub" class="text-xs text-slate-500 dark:text-slate-400">@handle</p>
+                  <p id="thread-sub" class="text-xs text-slate-500 dark:text-slate-400 truncate">@handle</p>
                 </div>
               </button>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button id="thread-add-btn" onclick="addContactById(state.activeChatUserId)" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold transition">
                 Add Contact
+              </button>
+              <button id="thread-block-btn" onclick="toggleBlockUser(state.activeChatUserId)" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold transition">
+                Block
               </button>
               <button onclick="openProfileDrawer(state.activeChatUserId)" class="p-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition" title="Contact Info & Posts">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -371,11 +375,12 @@
       me: null,
       profiles: [],
       contacts: [],
+      blocked: [],
       messages: [],
       posts: [],
       interactions: [],
       activeChatUserId: null,
-      chatSource: 'contact', // 'contact' | 'feed'
+      chatSource: 'contact',
       chatFilter: 'all',
       mobileTab: 'chats',
       desktopView: 'split',
@@ -383,6 +388,34 @@
       drawerTab: 'posts',
       realtimeReady: false
     };
+
+    // VERIFIED BADGE SVG (Blue = Celebrity, Gray = Top Billionaire)
+    function renderVerifiedBadge(tier, showLabel = false) {
+      if (!tier || tier === 'none') return '';
+      const isGray = tier === 'gray';
+      const fill = isGray ? '#94A3B8' : '#38BDF8';
+      const title = isGray ? 'Verified Top Billionaire' : 'Verified Celebrity';
+      const label = isGray ? 'Top Billionaire' : 'Celebrity';
+
+      const svg = `
+        <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="${fill}" title="${title}">
+          <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
+        </svg>
+      `;
+
+      if (!showLabel) return `<span class="inline-flex items-center" title="${title}">${svg}</span>`;
+
+      const pillStyle = isGray
+        ? 'bg-slate-400/15 text-slate-300 border-slate-400/30'
+        : 'bg-sky-400/15 text-sky-300 border-sky-400/30';
+
+      return `
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${pillStyle}">
+          ${svg}
+          <span>${label}</span>
+        </span>
+      `;
+    }
 
     function switchAuthMode(mode) {
       state.authMode = mode;
@@ -523,6 +556,9 @@
       const { data: contactRows } = await sb.from('contacts').select('*');
       state.contacts = contactRows || [];
 
+      const { data: blockRows } = await sb.from('blocked_users').select('*');
+      state.blocked = blockRows || [];
+
       const { data: msgRows } = await sb.from('messages').select('*').order('created_at', { ascending: true });
       state.messages = msgRows || [];
 
@@ -549,13 +585,14 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => refreshAllData(myId))
         .on('postgres_changes', { event: '*', schema: 'public', table: 'post_interactions' }, () => refreshAllData(myId))
         .on('postgres_changes', { event: '*', schema: 'public', table: 'contacts' }, () => refreshAllData(myId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'blocked_users' }, () => refreshAllData(myId))
         .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => refreshAllData(myId))
         .subscribe();
     }
 
     function updateHeaderIdentity() {
       if (!state.me) return;
-      document.getElementById('header-handle').textContent = '@' + state.me.handle;
+      document.getElementById('header-handle').innerHTML = `@${escapeHtml(state.me.handle)} ${renderVerifiedBadge(state.me.verified_tier)}`;
       document.getElementById('rail-avatar-btn').textContent = state.me.avatar || '😎';
       document.getElementById('mobile-avatar-btn').textContent = state.me.avatar || '😎';
       document.getElementById('composer-avatar').textContent = state.me.avatar || '😎';
@@ -606,7 +643,7 @@
       setTimeout(closeEditProfileModal, 500);
     }
 
-    // CONTACTS & PRIVACY
+    // CONTACTS, BLOCKING & PRIVACY
     function getProfile(userId) {
       return state.profiles.find(p => p.id === userId) || {
         id: userId,
@@ -615,6 +652,7 @@
         avatar: '👤',
         about: '',
         gender: 'Prefer not to say',
+        verified_tier: 'none',
         phone_number: null
       };
     }
@@ -631,6 +669,34 @@
 
     function isMutualContact(otherId) {
       return iAddedThem(otherId) && theyAddedMe(otherId);
+    }
+
+    function iBlockedThem(otherId) {
+      if (!state.me) return false;
+      return state.blocked.some(b => b.blocker_id === state.me.id && b.blocked_id === otherId);
+    }
+
+    function theyBlockedMe(otherId) {
+      if (!state.me) return false;
+      return state.blocked.some(b => b.blocker_id === otherId && b.blocked_id === state.me.id);
+    }
+
+    async function toggleBlockUser(otherId) {
+      if (!state.me || !otherId || otherId === state.me.id) return;
+      if (iBlockedThem(otherId)) {
+        const { error } = await sb
+          .from('blocked_users')
+          .delete()
+          .eq('blocker_id', state.me.id)
+          .eq('blocked_id', otherId);
+        if (error) alert(error.message);
+      } else {
+        const { error } = await sb
+          .from('blocked_users')
+          .insert({ blocker_id: state.me.id, blocked_id: otherId });
+        if (error) alert(error.message);
+      }
+      await refreshAllData(state.me.id);
     }
 
     function getFeedSentCountTo(otherId) {
@@ -746,6 +812,7 @@
         );
         const lastMsg = threadMsgs[threadMsgs.length - 1];
         const added = iAddedThem(u.id);
+        const blocked = iBlockedThem(u.id);
         const active = state.activeChatUserId === u.id;
         const src = added ? 'contact' : 'feed';
 
@@ -754,16 +821,21 @@
             <div class="w-11 h-11 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-lg shrink-0">${escapeHtml(u.avatar)}</div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-semibold text-sm truncate">${escapeHtml(u.display_name)}</span>
+                <span class="font-semibold text-sm truncate flex items-center gap-1">
+                  <span class="truncate">${escapeHtml(u.display_name)}</span>
+                  ${renderVerifiedBadge(u.verified_tier)}
+                </span>
                 <span class="text-[10px] font-mono text-slate-400 shrink-0">${lastMsg ? formatTime(lastMsg.created_at) : ''}</span>
               </div>
               <div class="flex items-center justify-between gap-1.5 mt-0.5">
                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
                   ${lastMsg ? escapeHtml(lastMsg.content) : '@' + escapeHtml(u.handle)}
                 </p>
-                ${added
-                  ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 shrink-0">Contact</span>'
-                  : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0">Feed • 2-Msg</span>'}
+                ${blocked
+                  ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 shrink-0">Blocked</span>'
+                  : (added
+                      ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 shrink-0">Contact</span>'
+                      : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0">Feed • 2-Msg</span>')}
               </div>
             </div>
           </button>
@@ -806,15 +878,21 @@
       const other = getProfile(state.activeChatUserId);
       const mutual = isMutualContact(other.id);
       const iAdded = iAddedThem(other.id);
+      const blockedByMe = iBlockedThem(other.id);
+      const blockedByThem = theyBlockedMe(other.id);
       const isFeedLimited = !iAdded && state.chatSource === 'feed';
       const feedSentCount = getFeedSentCountTo(other.id);
 
       document.getElementById('thread-avatar').textContent = other.avatar || '👤';
       document.getElementById('thread-name').textContent = other.display_name;
+      document.getElementById('thread-verified').innerHTML = renderVerifiedBadge(other.verified_tier);
       document.getElementById('thread-sub').textContent = '@' + other.handle + (mutual && other.phone_number ? ' • ' + other.phone_number : '');
 
       const badge = document.getElementById('thread-badge');
-      if (iAdded) {
+      if (blockedByMe) {
+        badge.textContent = 'Blocked';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-rose-500/15 text-rose-400';
+      } else if (iAdded) {
         badge.textContent = mutual ? 'Mutual Contact' : 'Contact';
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400';
       } else {
@@ -822,14 +900,28 @@
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-400';
       }
 
-      document.getElementById('thread-add-btn').classList.toggle('hidden', iAdded);
+      document.getElementById('thread-add-btn').classList.toggle('hidden', iAdded || blockedByMe);
+      const blockBtn = document.getElementById('thread-block-btn');
+      blockBtn.textContent = blockedByMe ? 'Unblock' : 'Block';
 
       const banner = document.getElementById('thread-limit-banner');
       const bannerText = document.getElementById('thread-limit-text');
       const input = document.getElementById('message-input');
       const sendBtn = document.getElementById('message-send-btn');
 
-      if (isFeedLimited) {
+      if (blockedByMe) {
+        banner.classList.remove('hidden');
+        bannerText.textContent = `You blocked ${other.display_name}. Unblock to send or receive messages.`;
+        input.disabled = true;
+        sendBtn.disabled = true;
+        input.placeholder = 'User is blocked...';
+      } else if (blockedByThem) {
+        banner.classList.remove('hidden');
+        bannerText.textContent = `You cannot send messages to ${other.display_name}.`;
+        input.disabled = true;
+        sendBtn.disabled = true;
+        input.placeholder = 'Messaging unavailable...';
+      } else if (isFeedLimited) {
         banner.classList.remove('hidden');
         const remaining = Math.max(0, 2 - feedSentCount);
         if (remaining > 0) {
@@ -990,9 +1082,10 @@
             </button>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <button onclick="openProfileDrawer('${author.id}')" class="text-left truncate">
-                  <span class="font-semibold text-sm hover:underline">${escapeHtml(author.display_name)}</span>
-                  <span class="text-xs text-slate-400 ml-1">@${escapeHtml(author.handle)}</span>
+                <button onclick="openProfileDrawer('${author.id}')" class="text-left truncate flex items-center gap-1">
+                  <span class="font-semibold text-sm hover:underline truncate">${escapeHtml(author.display_name)}</span>
+                  ${renderVerifiedBadge(author.verified_tier)}
+                  <span class="text-xs text-slate-400 ml-0.5 truncate">@${escapeHtml(author.handle)}</span>
                 </button>
                 <span class="text-[11px] font-mono text-slate-400 shrink-0">${formatTime(post.created_at)}</span>
               </div>
@@ -1023,7 +1116,7 @@
                 <div class="mt-2.5 pl-3 border-l-2 border-slate-200 dark:border-obsidian-700 space-y-1.5">
                   ${comments.map(c => {
                     const cUser = getProfile(c.user_id);
-                    return `<div class="text-xs"><span class="font-semibold">${escapeHtml(cUser.display_name)}:</span> <span class="text-slate-600 dark:text-slate-300">${escapeHtml(c.comment_text)}</span></div>`;
+                    return `<div class="text-xs"><span class="font-semibold inline-flex items-center gap-1">${escapeHtml(cUser.display_name)} ${renderVerifiedBadge(cUser.verified_tier)}:</span> <span class="text-slate-600 dark:text-slate-300">${escapeHtml(c.comment_text)}</span></div>`;
                   }).join('')}
                 </div>
               ` : ''}
@@ -1063,6 +1156,7 @@
       const isMe = state.me && user.id === state.me.id;
       const mutual = isMutualContact(user.id);
       const iAdded = iAddedThem(user.id);
+      const blockedByMe = iBlockedThem(user.id);
 
       const ownPosts = state.posts
         .filter(p => p.author_id === user.id)
@@ -1089,8 +1183,12 @@
           <div class="w-20 h-20 mx-auto rounded-full bg-obsidian-800 border-2 border-emerald-500/40 flex items-center justify-center text-4xl mb-3">
             ${escapeHtml(user.avatar)}
           </div>
-          <h4 class="font-display font-bold text-xl">${escapeHtml(user.display_name)}</h4>
+          <h4 class="font-display font-bold text-xl flex items-center justify-center gap-1.5">
+            <span>${escapeHtml(user.display_name)}</span>
+            ${renderVerifiedBadge(user.verified_tier)}
+          </h4>
           <p class="text-xs text-slate-400 mt-0.5">@${escapeHtml(user.handle)} • ${escapeHtml(user.gender || 'Prefer not to say')}</p>
+          ${user.verified_tier && user.verified_tier !== 'none' ? `<div class="mt-2">${renderVerifiedBadge(user.verified_tier, true)}</div>` : ''}
           <p class="text-xs text-slate-500 dark:text-slate-300 mt-3 max-w-xs mx-auto">${escapeHtml(user.about || 'Hey there! I am using PulseChat.')}</p>
 
           <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-xs font-mono">
@@ -1110,15 +1208,18 @@
               <button onclick="closeProfileDrawer(); openChatWith('${user.id}', '${iAdded ? 'contact' : 'feed'}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
                 Message
               </button>
-              ${!iAdded ? `
+              ${!iAdded && !blockedByMe ? `
                 <button onclick="addContactById('${user.id}')" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-400 text-xs font-semibold">
                   + Add Contact
                 </button>
-              ` : `
+              ` : (!blockedByMe ? `
                 <span class="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 text-xs font-semibold">
                   ${mutual ? '✓ Mutual Contact' : '✓ Contact Added'}
                 </span>
-              `}
+              ` : '')}
+              <button onclick="toggleBlockUser('${user.id}')" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
+                ${blockedByMe ? 'Unblock User' : 'Block User'}
+              </button>
             `}
           </div>
         </div>
