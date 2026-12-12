@@ -186,7 +186,7 @@
           <div class="flex gap-1.5 text-xs font-medium">
             <button onclick="setChatFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-500 text-white">All</button>
             <button onclick="setChatFilter('contacts')" id="filter-contacts" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">Contacts</button>
-            <button onclick="setChatFilter('requests')" id="filter-requests" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">Requests</button>
+            <button onclick="setChatFilter('feed_chats')" id="filter-feed_chats" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">From Feed</button>
           </div>
         </div>
 
@@ -197,9 +197,9 @@
       <section id="col-chat-thread" class="hidden md:flex flex-1 flex-col bg-slate-50 dark:bg-obsidian-950 chat-wallpaper border-r border-slate-200 dark:border-obsidian-800 relative">
         <div id="thread-empty" class="flex-1 flex flex-col items-center justify-center text-center p-6">
           <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl mb-4">💬</div>
-          <h3 class="font-display font-bold text-lg">Private Encrypted-Feel Chats</h3>
+          <h3 class="font-display font-bold text-lg">Private Chats</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1.5 leading-relaxed">
-            Select a chat or add someone by phone number / @handle. Non-contacts are capped at 2 intro messages with phone numbers hidden until mutual add.
+            Add a friend by phone number or @handle to chat freely. Messaging someone found from the Live Feed is capped at 2 messages until you add them, and phone numbers stay private unless mutual contacts.
           </p>
         </div>
 
@@ -231,7 +231,7 @@
           </div>
 
           <div id="thread-limit-banner" class="hidden px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2 text-xs">
-            <span id="thread-limit-text" class="text-amber-300">Non-contact mode: 2 intro messages max. Phone number hidden until both add each other.</span>
+            <span id="thread-limit-text" class="text-amber-300"></span>
           </div>
 
           <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
@@ -350,7 +350,7 @@
         <h3 class="font-display font-bold text-base">Add Contact</h3>
         <button onclick="closeAddContactModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-slate-400 mb-3">Enter a user's phone number (e.g. +15552345678) or @handle.</p>
+      <p class="text-xs text-slate-400 mb-3">Enter a friend's phone number or @handle to add and message them.</p>
       <form onsubmit="handleAddContactByQuery(event)" class="space-y-3">
         <input id="contact-lookup-input" type="text" required placeholder="+15552345678 or @handle" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
         <p id="contact-lookup-msg" class="text-xs hidden"></p>
@@ -375,6 +375,7 @@
       posts: [],
       interactions: [],
       activeChatUserId: null,
+      chatSource: 'contact', // 'contact' | 'feed'
       chatFilter: 'all',
       mobileTab: 'chats',
       desktopView: 'split',
@@ -455,6 +456,20 @@
       state.activeChatUserId = null;
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    async function handleDeleteAccount() {
+      if (!state.me) return;
+      const ok = confirm('Permanently delete your PulseChat account, profile, posts, and messages? This cannot be undone.');
+      if (!ok) return;
+
+      const { error } = await sb.rpc('delete_own_account');
+      if (error) {
+        alert('Could not delete account: ' + error.message);
+        return;
+      }
+      closeProfileDrawer();
+      await handleLogout();
     }
 
     async function ensureProfileExists(user) {
@@ -618,9 +633,13 @@
       return iAddedThem(otherId) && theyAddedMe(otherId);
     }
 
-    function getSentCountTo(otherId) {
+    function getFeedSentCountTo(otherId) {
       if (!state.me) return 0;
-      return state.messages.filter(m => m.sender_id === state.me.id && m.receiver_id === otherId).length;
+      return state.messages.filter(m =>
+        m.sender_id === state.me.id &&
+        m.receiver_id === otherId &&
+        m.from_feed === true
+      ).length;
     }
 
     async function addContactById(otherId) {
@@ -631,6 +650,7 @@
         alert('Could not add contact: ' + error.message);
         return;
       }
+      state.chatSource = 'contact';
       await refreshAllData(state.me.id);
     }
 
@@ -653,7 +673,7 @@
       const { data, error } = await sb.rpc('find_user_for_contact', { lookup_query: raw });
       if (error || !data || data.length === 0) {
         msgEl.className = 'text-xs text-rose-400';
-        msgEl.textContent = 'No user found with that exact handle or phone number.';
+        msgEl.textContent = 'No user found with that handle or phone number.';
         return;
       }
 
@@ -663,14 +683,14 @@
       msgEl.textContent = `Added ${match.display_name} (@${match.handle})!`;
       setTimeout(() => {
         closeAddContactModal();
-        openChatWith(match.id);
-      }, 600);
+        openChatWith(match.id, 'contact');
+      }, 500);
     }
 
     // CHATS
     function setChatFilter(filter) {
       state.chatFilter = filter;
-      ['all', 'contacts', 'requests'].forEach(f => {
+      ['all', 'contacts', 'feed_chats'].forEach(f => {
         const el = document.getElementById('filter-' + f);
         el.className = f === filter
           ? 'px-3 py-1 rounded-full bg-emerald-500 text-white'
@@ -693,9 +713,6 @@
         if (m.sender_id === state.me.id) relevantIds.add(m.receiver_id);
         if (m.receiver_id === state.me.id) relevantIds.add(m.sender_id);
       });
-      state.profiles.forEach(p => {
-        if (p.id !== state.me.id) relevantIds.add(p.id);
-      });
 
       let users = Array.from(relevantIds)
         .map(id => getProfile(id))
@@ -709,13 +726,16 @@
       }
 
       if (state.chatFilter === 'contacts') {
-        users = users.filter(u => isMutualContact(u.id) || iAddedThem(u.id));
-      } else if (state.chatFilter === 'requests') {
-        users = users.filter(u => !isMutualContact(u.id));
+        users = users.filter(u => iAddedThem(u.id) || theyAddedMe(u.id));
+      } else if (state.chatFilter === 'feed_chats') {
+        users = users.filter(u => !iAddedThem(u.id) && state.messages.some(m =>
+          ((m.sender_id === state.me.id && m.receiver_id === u.id) || (m.sender_id === u.id && m.receiver_id === state.me.id)) &&
+          m.from_feed
+        ));
       }
 
       if (users.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No users found yet. Sign up with a second account or tap <b>+ Contact</b>.</div>`;
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No chats yet. Tap <b>+ Contact</b> to add a friend by phone/handle, or message someone from the <b>Public Pulse</b> feed.</div>`;
         return;
       }
 
@@ -725,11 +745,12 @@
           (m.sender_id === u.id && m.receiver_id === state.me.id)
         );
         const lastMsg = threadMsgs[threadMsgs.length - 1];
-        const mutual = isMutualContact(u.id);
+        const added = iAddedThem(u.id);
         const active = state.activeChatUserId === u.id;
+        const src = added ? 'contact' : 'feed';
 
         return `
-          <button onclick="openChatWith('${u.id}')" class="w-full px-4 py-3 flex items-center gap-3 text-left transition ${active ? 'bg-emerald-500/10' : 'hover:bg-slate-50 dark:hover:bg-obsidian-850/70'}">
+          <button onclick="openChatWith('${u.id}', '${src}')" class="w-full px-4 py-3 flex items-center gap-3 text-left transition ${active ? 'bg-emerald-500/10' : 'hover:bg-slate-50 dark:hover:bg-obsidian-850/70'}">
             <div class="w-11 h-11 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-lg shrink-0">${escapeHtml(u.avatar)}</div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
@@ -740,9 +761,9 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
                   ${lastMsg ? escapeHtml(lastMsg.content) : '@' + escapeHtml(u.handle)}
                 </p>
-                ${mutual
+                ${added
                   ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 shrink-0">Contact</span>'
-                  : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0">2-Msg Cap</span>'}
+                  : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0">Feed • 2-Msg</span>'}
               </div>
             </div>
           </button>
@@ -750,8 +771,9 @@
       }).join('');
     }
 
-    function openChatWith(userId) {
+    function openChatWith(userId, source = 'contact') {
       state.activeChatUserId = userId;
+      state.chatSource = source;
       renderChatList();
       renderActiveThread();
 
@@ -784,17 +806,21 @@
       const other = getProfile(state.activeChatUserId);
       const mutual = isMutualContact(other.id);
       const iAdded = iAddedThem(other.id);
-      const sentCount = getSentCountTo(other.id);
+      const isFeedLimited = !iAdded && state.chatSource === 'feed';
+      const feedSentCount = getFeedSentCountTo(other.id);
 
       document.getElementById('thread-avatar').textContent = other.avatar || '👤';
       document.getElementById('thread-name').textContent = other.display_name;
       document.getElementById('thread-sub').textContent = '@' + other.handle + (mutual && other.phone_number ? ' • ' + other.phone_number : '');
 
       const badge = document.getElementById('thread-badge');
-      badge.textContent = mutual ? 'Mutual Contact' : 'Restricted';
-      badge.className = mutual
-        ? 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400'
-        : 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-400';
+      if (iAdded) {
+        badge.textContent = mutual ? 'Mutual Contact' : 'Contact';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400';
+      } else {
+        badge.textContent = 'From Live Feed';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-400';
+      }
 
       document.getElementById('thread-add-btn').classList.toggle('hidden', iAdded);
 
@@ -803,19 +829,19 @@
       const input = document.getElementById('message-input');
       const sendBtn = document.getElementById('message-send-btn');
 
-      if (!mutual) {
+      if (isFeedLimited) {
         banner.classList.remove('hidden');
-        const remaining = Math.max(0, 2 - sentCount);
+        const remaining = Math.max(0, 2 - feedSentCount);
         if (remaining > 0) {
-          bannerText.textContent = `Non-contact mode: ${remaining} intro message${remaining === 1 ? '' : 's'} left. Phone hidden until both add each other.`;
+          bannerText.textContent = `Live Feed chat: ${remaining} message${remaining === 1 ? '' : 's'} left. Add as contact to unlock unlimited messages. Phone number hidden.`;
           input.disabled = false;
           sendBtn.disabled = false;
-          input.placeholder = `Send intro message (${remaining} left)...`;
+          input.placeholder = `Send feed message (${remaining} left)...`;
         } else {
-          bannerText.textContent = `2-message intro limit reached. Waiting for ${other.display_name} to add you back to unlock chat & phone number.`;
+          bannerText.textContent = `2-message Live Feed limit reached. Tap "Add Contact" to keep chatting.`;
           input.disabled = true;
           sendBtn.disabled = true;
-          input.placeholder = 'Waiting for mutual contact add...';
+          input.placeholder = '2-message limit reached — Add Contact to continue...';
         }
       } else {
         banner.classList.add('hidden');
@@ -854,11 +880,14 @@
       const content = input.value.trim();
       if (!content || !state.me || !state.activeChatUserId) return;
 
+      const fromFeed = !iAddedThem(state.activeChatUserId) && state.chatSource === 'feed';
+
       input.value = '';
       const { error } = await sb.from('messages').insert({
         sender_id: state.me.id,
         receiver_id: state.activeChatUserId,
-        content
+        content,
+        from_feed: fromFeed
       });
 
       if (error) {
@@ -950,6 +979,7 @@
       const likedByMe = state.me && likes.some(l => l.user_id === state.me.id);
       const repostedByMe = state.me && reposts.some(r => r.user_id === state.me.id);
       const isMe = state.me && author.id === state.me.id;
+      const msgSource = iAddedThem(author.id) ? 'contact' : 'feed';
 
       return `
         <article class="p-4 hover:bg-slate-50/60 dark:hover:bg-obsidian-850/40 transition">
@@ -983,7 +1013,7 @@
                   <span>${comments.length}</span>
                 </span>
                 ${!isMe ? `
-                  <button onclick="openChatWith('${author.id}')" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 font-medium transition">
+                  <button onclick="openChatWith('${author.id}', '${msgSource}')" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 font-medium transition">
                     Message
                   </button>
                 ` : '<span></span>'}
@@ -1065,16 +1095,19 @@
 
           <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-xs font-mono">
             <span>📞</span>
-            <span>${(isMe || mutual) && user.phone_number ? escapeHtml(user.phone_number) : 'Phone hidden until mutual add'}</span>
+            <span>${(isMe || mutual) && user.phone_number ? escapeHtml(user.phone_number) : 'Phone hidden unless mutual contact'}</span>
           </div>
 
-          <div class="mt-4 flex justify-center gap-2">
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
             ${isMe ? `
               <button onclick="closeProfileDrawer(); openEditProfileModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
                 Edit Profile & Bio
               </button>
+              <button onclick="handleDeleteAccount()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
+                Delete Account
+              </button>
             ` : `
-              <button onclick="closeProfileDrawer(); openChatWith('${user.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
+              <button onclick="closeProfileDrawer(); openChatWith('${user.id}', '${iAdded ? 'contact' : 'feed'}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
                 Message
               </button>
               ${!iAdded ? `
@@ -1083,7 +1116,7 @@
                 </button>
               ` : `
                 <span class="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 text-xs font-semibold">
-                  ${mutual ? '✓ Mutual Contact' : '✓ Added (Pending Back)'}
+                  ${mutual ? '✓ Mutual Contact' : '✓ Contact Added'}
                 </span>
               `}
             `}
