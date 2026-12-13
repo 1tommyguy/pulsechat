@@ -4,11 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PulseChat — Private Messaging & Public Pulse</title>
+
+  <!-- HOME SCREEN WEB APP ICON & PWA META -->
+  <link rel="icon" type="image/jpeg" href="./IMG_7944.jpeg" />
+  <link rel="apple-touch-icon" href="./IMG_7944.jpeg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./IMG_7944.jpeg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PulseChat" />
+  <meta name="theme-color" content="#040608" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -96,10 +106,8 @@
   <!-- FULLSCREEN ANIMATED SPLASH SCREEN -->
   <div id="splash-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center select-none">
     <div class="relative flex flex-col items-center">
-      <!-- Ambient radial emerald aura -->
       <div class="absolute -inset-12 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
 
-      <!-- Glowing SVG Speech Bubble + Heartbeat Pulse Line -->
       <svg class="w-28 h-28 sm:w-32 sm:h-32 logo-glow" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="pulseGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
@@ -108,7 +116,6 @@
             <stop offset="100%" stop-color="#06B6D4" />
           </linearGradient>
         </defs>
-        <!-- Speech Bubble Outline -->
         <path
           class="draw-bubble"
           d="M60 16C34.595 16 14 34.804 14 58C14 68.42 18.165 77.953 25.066 85.29L19.5 103L38.94 96.65C45.36 98.82 52.51 100 60 100C85.405 100 106 81.196 106 58C106 34.804 85.405 16 60 16Z"
@@ -117,7 +124,6 @@
           stroke-linecap="round"
           stroke-linejoin="round"
         />
-        <!-- Heartbeat Pulse Line -->
         <path
           class="draw-pulse"
           d="M16 59H34L42 46L51 74L61 36L70 67L78 52L85 59H104"
@@ -140,7 +146,7 @@
   <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-50 dark:bg-obsidian-950 flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="flex items-center gap-3 mb-6">
-        <div class="w-11 h-11 rounded-2xl bg-obsidian-950 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/15">
+        <div class="w-11 h-11 rounded-2xl bg-obsidian-950 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/15 overflow-hidden">
           <svg class="w-7 h-7" viewBox="0 0 120 120" fill="none">
             <path d="M60 16C34.595 16 14 34.804 14 58C14 68.42 18.165 77.953 25.066 85.29L19.5 103L38.94 96.65C45.36 98.82 52.51 100 60 100C85.405 100 106 81.196 106 58C106 34.804 85.405 16 60 16Z" stroke="#10B981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M16 59H34L42 46L51 74L61 36L70 67L78 52L85 59H104" stroke="#34D399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -152,63 +158,103 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-obsidian-850 rounded-xl mb-5">
-        <button id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition">
-          Log In
-        </button>
-        <button id="tab-signup" onclick="switchAuthMode('signup')" class="py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition">
-          Create Account
-        </button>
+      <!-- STEP 1: LOGIN / SIGNUP FORM -->
+      <div id="auth-credentials-step">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-obsidian-850 rounded-xl mb-5">
+          <button id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition">
+            Log In
+          </button>
+          <button id="tab-signup" onclick="switchAuthMode('signup')" class="py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition">
+            Create Account
+          </button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <div id="signup-fields" class="hidden space-y-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
+              <input id="auth-name" type="text" placeholder="e.g. Jordan Rivera" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Handle</label>
+                <input id="auth-handle" type="text" placeholder="jordan_r" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gender</label>
+                <select id="auth-gender" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Non-binary">Non-binary</option>
+                  <option value="Prefer not to say" selected>Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
+                <input id="auth-phone" type="tel" placeholder="+15552345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Avatar</label>
+                <input id="auth-avatar" type="text" value="⚡" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Email</label>
+            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Password</label>
+            <input id="auth-password" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
+
+          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition">
+            Log In to PulseChat
+          </button>
+        </form>
       </div>
 
-      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
-        <div id="signup-fields" class="hidden space-y-3.5">
+      <!-- STEP 2: 6-DIGIT OTP CONFIRMATION SCREEN -->
+      <div id="auth-otp-step" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+          <p class="text-xs font-semibold text-emerald-400">Verify Your Email</p>
+          <p class="text-xs text-slate-300 mt-1">
+            We sent a 6-digit verification code to <span id="otp-target-email" class="font-mono font-semibold text-white"></span>. Enter it below to enter PulseChat.
+          </p>
+        </div>
+
+        <form onsubmit="handleVerifyOtp(event)" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
-            <input id="auth-name" type="text" placeholder="e.g. Jordan Rivera" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+            <label class="block text-xs font-medium text-slate-400 mb-1.5 text-center">6-Digit Verification Code</label>
+            <input
+              id="otp-code-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              required
+              placeholder="000000"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-center text-2xl font-mono font-bold tracking-[0.45em] focus:outline-none focus:border-emerald-500"
+            />
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Handle</label>
-              <input id="auth-handle" type="text" placeholder="jordan_r" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gender</label>
-              <select id="auth-gender" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500">
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Non-binary">Non-binary</option>
-                <option value="Prefer not to say" selected>Prefer not to say</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="col-span-2">
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
-              <input id="auth-phone" type="tel" placeholder="+15552345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Avatar</label>
-              <input id="auth-avatar" type="text" value="⚡" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center focus:outline-none focus:border-emerald-500" />
-            </div>
-          </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Email</label>
-          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Password</label>
-          <input id="auth-password" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
-        </div>
+          <p id="otp-msg" class="text-xs text-center hidden"></p>
 
-        <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
+          <button id="otp-verify-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition">
+            Verify Code & Enter
+          </button>
+        </form>
 
-        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition">
-          Log In to PulseChat
-        </button>
-      </form>
+        <div class="flex items-center justify-between pt-2 text-xs text-slate-400">
+          <button type="button" onclick="cancelOtpStep()" class="hover:text-white transition">← Back</button>
+          <button type="button" onclick="handleResendOtp()" class="text-emerald-400 hover:underline font-medium">Resend 6-digit code</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -513,7 +559,6 @@
   </div>
 
   <script>
-    // Dismiss splash screen after the glowing SVG stroke finishes drawing
     function dismissSplashScreen() {
       const splash = document.getElementById('splash-screen');
       if (!splash || splash.classList.contains('splash-hide')) return;
@@ -531,6 +576,7 @@
 
     const state = {
       authMode: 'login',
+      pendingSignupEmail: '',
       me: null,
       profiles: [],
       contacts: [],
@@ -555,7 +601,6 @@
       lastTypingSent: 0
     };
 
-    // BADGE ONLY (Gray or Blue checkmark, zero labels)
     function renderVerifiedBadge(tier) {
       if (!tier || tier === 'none') return '';
       const fill = tier === 'gray' ? '#94A3B8' : '#38BDF8';
@@ -576,8 +621,22 @@
       document.getElementById('tab-signup').className = isSignup
         ? 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition'
         : 'py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
-      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account & Enter' : 'Log In to PulseChat';
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Send 6-Digit Code' : 'Log In to PulseChat';
       document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function showOtpStep(email) {
+      state.pendingSignupEmail = email;
+      document.getElementById('otp-target-email').textContent = email;
+      document.getElementById('otp-code-input').value = '';
+      document.getElementById('otp-msg').classList.add('hidden');
+      document.getElementById('auth-credentials-step').classList.add('hidden');
+      document.getElementById('auth-otp-step').classList.remove('hidden');
+    }
+
+    function cancelOtpStep() {
+      document.getElementById('auth-otp-step').classList.add('hidden');
+      document.getElementById('auth-credentials-step').classList.remove('hidden');
     }
 
     async function handleAuthSubmit(e) {
@@ -609,21 +668,63 @@
           });
           if (error) throw error;
           if (!data.session) {
-            errEl.textContent = 'Account created. Turn OFF "Confirm email" in Supabase Auth settings so you can sign in immediately.';
-            errEl.classList.remove('hidden');
-            btn.disabled = false;
-            return;
+            showOtpStep(email);
           }
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
+          if (error) {
+            if ((error.message || '').toLowerCase().includes('email not confirmed')) {
+              showOtpStep(email);
+              await sb.auth.resend({ type: 'signup', email });
+              return;
+            }
+            throw error;
+          }
         }
       } catch (err) {
+        errEl.className = 'text-xs text-rose-400';
         errEl.textContent = err.message || 'Authentication failed.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
       }
+    }
+
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      const code = document.getElementById('otp-code-input').value.trim();
+      const msgEl = document.getElementById('otp-msg');
+      const btn = document.getElementById('otp-verify-btn');
+      msgEl.classList.add('hidden');
+      btn.disabled = true;
+
+      try {
+        const { error } = await sb.auth.verifyOtp({
+          email: state.pendingSignupEmail,
+          token: code,
+          type: 'signup'
+        });
+        if (error) throw error;
+        cancelOtpStep();
+      } catch (err) {
+        msgEl.className = 'text-xs text-center text-rose-400';
+        msgEl.textContent = err.message || 'Invalid or expired 6-digit code.';
+        msgEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleResendOtp() {
+      const msgEl = document.getElementById('otp-msg');
+      if (!state.pendingSignupEmail) return;
+      const { error } = await sb.auth.resend({
+        type: 'signup',
+        email: state.pendingSignupEmail
+      });
+      msgEl.className = error ? 'text-xs text-center text-rose-400' : 'text-xs text-center text-emerald-400';
+      msgEl.textContent = error ? error.message : 'New 6-digit code sent to your email!';
+      msgEl.classList.remove('hidden');
     }
 
     async function handleLogout() {
