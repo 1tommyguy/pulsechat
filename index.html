@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <title>PulseChat — Private Messaging & Public Pulse</title>
 
   <!-- HOME SCREEN WEB APP ICON & PWA META -->
@@ -44,7 +44,14 @@
   </script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Inter', sans-serif; overflow: hidden; }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
     .chat-wallpaper {
       background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
       background-size: 20px 20px;
@@ -101,13 +108,12 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 h-screen w-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 h-[100dvh] w-full flex flex-col overflow-hidden">
 
   <!-- FULLSCREEN ANIMATED SPLASH SCREEN -->
   <div id="splash-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center select-none">
     <div class="relative flex flex-col items-center">
       <div class="absolute -inset-12 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
-
       <svg class="w-28 h-28 sm:w-32 sm:h-32 logo-glow" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="pulseGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
@@ -133,7 +139,6 @@
           stroke-linejoin="round"
         />
       </svg>
-
       <div class="splash-wordmark mt-5 text-center">
         <div class="font-display text-2xl sm:text-3xl font-bold tracking-tight">
           <span class="text-white">Pulse</span><span class="text-emerald-400">Chat</span>
@@ -142,9 +147,19 @@
     </div>
   </div>
 
+  <!-- LIVE TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" onclick="handleToastClick()" class="hidden fixed top-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:w-88 z-[90] cursor-pointer bg-obsidian-900/95 backdrop-blur-md border border-emerald-500/40 rounded-2xl p-3.5 shadow-2xl flex items-center gap-3 transition-all">
+    <div id="toast-icon" class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base shrink-0">🔔</div>
+    <div class="min-w-0 flex-1">
+      <p id="toast-title" class="text-xs font-bold text-white truncate">New Notification</p>
+      <p id="toast-body" class="text-xs text-slate-300 truncate mt-0.5"></p>
+    </div>
+    <button type="button" onclick="event.stopPropagation(); hideToast()" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+  </div>
+
   <!-- AUTH SCREEN -->
   <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-50 dark:bg-obsidian-950 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-11 h-11 rounded-2xl bg-obsidian-950 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/15 overflow-hidden">
           <svg class="w-7 h-7" viewBox="0 0 120 120" fill="none">
@@ -158,145 +173,116 @@
         </div>
       </div>
 
-      <!-- STEP 1: LOGIN / SIGNUP FORM -->
-      <div id="auth-credentials-step">
-        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-obsidian-850 rounded-xl mb-5">
-          <button id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition">
-            Log In
-          </button>
-          <button id="tab-signup" onclick="switchAuthMode('signup')" class="py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition">
-            Create Account
-          </button>
-        </div>
+      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-obsidian-850 rounded-xl mb-5">
+        <button id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition">
+          Log In
+        </button>
+        <button id="tab-signup" onclick="switchAuthMode('signup')" class="py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition">
+          Create Account
+        </button>
+      </div>
 
-        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
-          <div id="signup-fields" class="hidden space-y-3.5">
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+        <div id="signup-fields" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
+            <input id="auth-name" type="text" placeholder="e.g. Jordan Rivera" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
-              <input id="auth-name" type="text" placeholder="e.g. Jordan Rivera" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Handle</label>
+              <input id="auth-handle" type="text" placeholder="jordan_r" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Handle</label>
-                <input id="auth-handle" type="text" placeholder="jordan_r" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gender</label>
-                <select id="auth-gender" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500">
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Non-binary">Non-binary</option>
-                  <option value="Prefer not to say" selected>Prefer not to say</option>
-                </select>
-              </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gender</label>
+              <select id="auth-gender" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say" selected>Prefer not to say</option>
+              </select>
             </div>
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="col-span-2">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
-                <input id="auth-phone" type="tel" placeholder="+15552345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Avatar</label>
-                <input id="auth-avatar" type="text" value="⚡" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
+              <input id="auth-phone" type="tel" placeholder="+15552345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Emoji DP</label>
+              <div class="flex gap-1">
+                <input id="auth-avatar" type="text" maxlength="4" class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center focus:outline-none focus:border-emerald-500" />
+                <button type="button" onclick="randomizeSignupEmoji()" title="Pick random emoji" class="px-2 rounded-xl bg-obsidian-850 border border-obsidian-700 text-xs hover:text-emerald-400">🎲</button>
               </div>
             </div>
           </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Email</label>
-            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Password</label>
-            <input id="auth-password" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
-          </div>
-
-          <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
-
-          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition">
-            Log In to PulseChat
-          </button>
-        </form>
-      </div>
-
-      <!-- STEP 2: 6-DIGIT OTP CONFIRMATION SCREEN -->
-      <div id="auth-otp-step" class="hidden space-y-4">
-        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
-          <p class="text-xs font-semibold text-emerald-400">Verify Your Email</p>
-          <p class="text-xs text-slate-300 mt-1">
-            We sent a 6-digit verification code to <span id="otp-target-email" class="font-mono font-semibold text-white"></span>. Enter it below to enter PulseChat.
-          </p>
         </div>
 
-        <form onsubmit="handleVerifyOtp(event)" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1.5 text-center">6-Digit Verification Code</label>
-            <input
-              id="otp-code-input"
-              type="text"
-              inputmode="numeric"
-              pattern="[0-9]{6}"
-              maxlength="6"
-              required
-              placeholder="000000"
-              class="w-full px-4 py-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-center text-2xl font-mono font-bold tracking-[0.45em] focus:outline-none focus:border-emerald-500"
-            />
-          </div>
-
-          <p id="otp-msg" class="text-xs text-center hidden"></p>
-
-          <button id="otp-verify-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition">
-            Verify Code & Enter
-          </button>
-        </form>
-
-        <div class="flex items-center justify-between pt-2 text-xs text-slate-400">
-          <button type="button" onclick="cancelOtpStep()" class="hover:text-white transition">← Back</button>
-          <button type="button" onclick="handleResendOtp()" class="text-emerald-400 hover:underline font-medium">Resend 6-digit code</button>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
         </div>
-      </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
+
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition">
+          Log In to PulseChat
+        </button>
+      </form>
     </div>
   </div>
 
   <!-- MAIN WORKSPACE -->
-  <div id="app-shell" class="hidden flex-1 flex h-full w-full overflow-hidden">
+  <div id="app-shell" class="hidden flex-1 flex flex-col md:flex-row h-[100dvh] w-full overflow-hidden">
 
     <!-- LEFT RAIL (DESKTOP) -->
-    <aside class="hidden md:flex flex-col items-center justify-between w-16 py-4 bg-white dark:bg-obsidian-900 border-r border-slate-200 dark:border-obsidian-800 shrink-0">
-      <div class="flex flex-col items-center gap-4">
+    <aside class="hidden md:flex flex-col items-center justify-between w-18 py-4 px-2 bg-white dark:bg-obsidian-900 border-r border-slate-200 dark:border-obsidian-800 shrink-0">
+      <div class="flex flex-col items-center gap-3 w-full">
         <div class="w-10 h-10 rounded-2xl bg-obsidian-950 border border-emerald-500/30 flex items-center justify-center shadow-md shadow-emerald-500/15">
           <svg class="w-6 h-6" viewBox="0 0 120 120" fill="none">
             <path d="M60 16C34.595 16 14 34.804 14 58C14 68.42 18.165 77.953 25.066 85.29L19.5 103L38.94 96.65C45.36 98.82 52.51 100 60 100C85.405 100 106 81.196 106 58C106 34.804 85.405 16 60 16Z" stroke="#10B981" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M16 59H34L42 46L51 74L61 36L70 67L78 52L85 59H104" stroke="#34D399" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <nav class="flex flex-col gap-2 mt-2">
-          <button onclick="setDesktopView('split')" id="nav-split" title="Split Workspace" class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 transition">
+        <nav class="flex flex-col gap-1.5 mt-1 w-full">
+          <button onclick="setDesktopView('split')" id="nav-split" class="flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-[10px] font-semibold transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+            <span>All</span>
           </button>
-          <button onclick="setDesktopView('chats')" id="nav-chats" title="Chats Only" class="p-2.5 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 transition">
+          <button onclick="setDesktopView('chats')" id="nav-chats" class="relative flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 text-[10px] font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chats</span>
+            <span id="desk-chat-badge" class="hidden absolute top-1.5 right-2.5 w-2 h-2 rounded-full bg-emerald-400"></span>
           </button>
-          <button onclick="setDesktopView('feed')" id="nav-feed" title="Public Feed Only" class="p-2.5 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 transition">
+          <button onclick="setDesktopView('feed')" id="nav-feed" class="flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 text-[10px] font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span>Pulse</span>
           </button>
-          <button onclick="openAddContactModal()" title="Add Contact by Phone or Handle" class="p-2.5 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition">
+          <button onclick="openAlertsModal()" class="relative flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 text-[10px] font-medium transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Alerts</span>
+            <span id="desk-alert-badge" class="hidden absolute top-1 right-2 px-1 min-w-[16px] h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <button onclick="openAddContactModal()" class="flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 text-[10px] font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span>Add</span>
           </button>
-          <button onclick="openEditProfileModal()" title="Edit Your Profile & Bio" class="p-2.5 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-          <button id="rail-admin-btn" onclick="openAdminModal()" title="Admin Panel" class="hidden p-2.5 rounded-xl text-amber-400 hover:bg-amber-500/15 transition">
+          <button id="rail-admin-btn" onclick="openAdminModal()" class="hidden flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-amber-400 hover:bg-amber-500/15 text-[10px] font-semibold transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Admin</span>
           </button>
         </nav>
       </div>
 
-      <div class="flex flex-col items-center gap-3">
-        <button onclick="toggleTheme()" title="Toggle Theme" class="p-2.5 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 transition">
+      <div class="flex flex-col items-center gap-2.5">
+        <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         </button>
-        <button onclick="openProfileDrawer(state.me?.id)" id="rail-avatar-btn" title="Your Profile" class="w-9 h-9 rounded-full bg-obsidian-800 border border-emerald-500/40 flex items-center justify-center text-base hover:scale-105 transition">
+        <button onclick="openProfileDrawer(state.me?.id)" id="rail-avatar-btn" title="Your Profile" class="w-9 h-9 rounded-full bg-obsidian-800 border border-emerald-500/40 flex items-center justify-center text-base overflow-hidden hover:scale-105 transition">
           😎
         </button>
         <button onclick="handleLogout()" title="Log Out" class="p-2 rounded-xl text-slate-400 hover:text-rose-400 transition">
@@ -306,93 +292,104 @@
     </aside>
 
     <!-- CONTENT COLUMNS -->
-    <div class="flex-1 flex h-full overflow-hidden pb-14 md:pb-0">
+    <div id="workspace-columns" class="flex-1 flex min-h-0 h-full overflow-hidden">
 
       <!-- COLUMN 1: CHATS SIDEBAR -->
-      <section id="col-chat-list" class="w-full md:w-80 lg:w-88 bg-white dark:bg-obsidian-900 border-r border-slate-200 dark:border-obsidian-800 flex flex-col shrink-0">
-        <div class="px-4 py-3.5 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between gap-1">
+      <section id="col-chat-list" class="w-full md:w-80 lg:w-88 bg-white dark:bg-obsidian-900 border-r border-slate-200 dark:border-obsidian-800 flex flex-col min-h-0 shrink-0 pb-14 md:pb-0">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between gap-1.5 shrink-0">
           <div class="min-w-0">
-            <h2 class="font-display font-bold text-lg tracking-tight">Chats</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="font-display font-bold text-lg tracking-tight">Chats</h2>
+              <span id="chats-header-unread" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">0</span>
+            </div>
             <p id="header-handle" class="text-xs text-emerald-500 font-medium flex items-center gap-1 truncate">@loading</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="header-admin-btn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 text-xs font-semibold transition">
               Admin
             </button>
-            <button onclick="openEditProfileModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-obsidian-800 text-xs font-medium transition">
-              Edit
-            </button>
-            <button onclick="openAddContactModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold transition">
+            <button onclick="openAddContactModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white hover:bg-emerald-400 text-xs font-semibold transition shadow-xs">
               + Contact
             </button>
-            <button onclick="openProfileDrawer(state.me?.id)" class="md:hidden w-8 h-8 rounded-full bg-obsidian-800 flex items-center justify-center text-sm" id="mobile-avatar-btn">😎</button>
+            <button onclick="openAlertsModal()" class="md:hidden relative p-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="mob-top-alert-badge" class="hidden absolute -top-1 -right-1 px-1 min-w-[16px] h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+            </button>
           </div>
         </div>
 
-        <div class="p-3 space-y-2.5 border-b border-slate-200 dark:border-obsidian-800">
+        <div class="p-3 space-y-2 border-b border-slate-200 dark:border-obsidian-800 shrink-0">
           <input id="chat-search" oninput="renderChatList()" type="text" placeholder="Search people or chats..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-transparent focus:border-emerald-500/50 text-xs focus:outline-none" />
-          <div class="flex gap-1.5 text-xs font-medium">
-            <button onclick="setChatFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-500 text-white">All</button>
-            <button onclick="setChatFilter('contacts')" id="filter-contacts" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">Contacts</button>
-            <button onclick="setChatFilter('feed_chats')" id="filter-feed_chats" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">From Feed</button>
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex gap-1.5 text-xs font-medium">
+              <button onclick="setChatFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-500 text-white">All</button>
+              <button onclick="setChatFilter('contacts')" id="filter-contacts" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">Contacts</button>
+              <button onclick="setChatFilter('feed_chats')" id="filter-feed_chats" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">From Feed</button>
+            </div>
+            <button onclick="setMobileTab('feed')" class="md:hidden text-[11px] font-semibold text-emerald-400 px-2 py-1 rounded-lg bg-emerald-500/10">
+              Pulse Feed →
+            </button>
           </div>
         </div>
 
         <div id="chat-list-container" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-obsidian-800/60"></div>
       </section>
 
-      <!-- COLUMN 2: PRIVATE THREAD -->
-      <section id="col-chat-thread" class="hidden md:flex flex-1 flex-col bg-slate-50 dark:bg-obsidian-950 chat-wallpaper border-r border-slate-200 dark:border-obsidian-800 relative">
+      <!-- COLUMN 2: PRIVATE THREAD (MOBILE & DESKTOP NATIVE VIEWPORT) -->
+      <section id="col-chat-thread" class="hidden md:flex flex-1 flex-col min-h-0 h-full bg-slate-50 dark:bg-obsidian-950 chat-wallpaper border-r border-slate-200 dark:border-obsidian-800 relative">
         <div id="thread-empty" class="flex-1 flex flex-col items-center justify-center text-center p-6">
           <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl mb-4">💬</div>
           <h3 class="font-display font-bold text-lg">Private Chats</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1.5 leading-relaxed">
-            Add a friend by phone number or @handle to chat freely. Messaging someone found from the Live Feed is capped at 2 messages until you add them, and phone numbers stay private unless mutual contacts.
+            Tap a conversation or <b>+ Contact</b> to start chatting. New incoming messages automatically move to the top of your list.
           </p>
         </div>
 
-        <div id="thread-active" class="hidden flex-1 flex flex-col h-full">
-          <div class="px-4 py-3 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3 min-w-0">
-              <button onclick="closeMobileThread()" class="md:hidden p-1.5 -ml-1.5 rounded-lg text-slate-400 hover:text-white shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        <div id="thread-active" class="hidden flex-1 flex flex-col min-h-0 h-full">
+          <!-- THREAD TOP HEADER -->
+          <div class="px-3.5 py-2.5 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button onclick="closeMobileThread()" class="md:hidden p-1.5 -ml-1 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-200 hover:text-emerald-400 shrink-0 flex items-center gap-1 text-xs font-semibold">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Chats</span>
               </button>
-              <button onclick="openProfileDrawer(state.activeChatUserId)" class="flex items-center gap-3 text-left group min-w-0">
+              <button onclick="openProfileDrawer(state.activeChatUserId)" class="flex items-center gap-2.5 text-left group min-w-0">
                 <div class="relative shrink-0">
-                  <div id="thread-avatar" class="w-10 h-10 rounded-full bg-obsidian-800 flex items-center justify-center text-lg">👤</div>
+                  <div id="thread-avatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-base overflow-hidden">👤</div>
                   <span id="thread-online-dot" class="hidden absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-obsidian-900"></span>
                 </div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1">
                     <span id="thread-name" class="font-semibold text-sm group-hover:text-emerald-400 transition truncate">User</span>
                     <span id="thread-verified"></span>
-                    <span id="thread-badge" class="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0"></span>
+                    <span id="thread-badge" class="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"></span>
                   </div>
-                  <p id="thread-sub" class="text-xs text-slate-500 dark:text-slate-400 truncate">@handle</p>
+                  <p id="thread-sub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">@handle</p>
                 </div>
               </button>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="thread-add-btn" onclick="addContactById(state.activeChatUserId)" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold transition">
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="thread-add-btn" onclick="addContactById(state.activeChatUserId)" class="hidden px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-semibold transition">
                 + Contact
               </button>
-              <button id="thread-mute-btn" onclick="toggleMuteUser(state.activeChatUserId)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-obsidian-800 text-slate-400 text-xs font-medium transition">
+              <button id="thread-mute-btn" onclick="toggleMuteUser(state.activeChatUserId)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-850 hover:bg-obsidian-800 text-slate-400 text-[11px] font-medium transition">
                 Mute
               </button>
-              <button id="thread-block-btn" onclick="toggleBlockUser(state.activeChatUserId)" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold transition">
+              <button id="thread-block-btn" onclick="toggleBlockUser(state.activeChatUserId)" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-[11px] font-semibold transition">
                 Block
               </button>
             </div>
           </div>
 
-          <div id="thread-limit-banner" class="hidden px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2 text-xs">
+          <div id="thread-limit-banner" class="hidden px-3.5 py-2 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2 text-xs shrink-0">
             <span id="thread-limit-text" class="text-amber-300"></span>
           </div>
 
-          <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+          <!-- SCROLLABLE MESSAGES AREA -->
+          <div id="messages-container" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5"></div>
 
           <!-- DM IMAGE PREVIEW -->
-          <div id="dm-image-preview-wrap" class="hidden px-4 py-2 bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
+          <div id="dm-image-preview-wrap" class="hidden px-4 py-2 bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
               <img id="dm-image-preview" src="" class="h-12 w-12 object-cover rounded-lg border border-obsidian-700" />
               <span class="text-xs text-slate-400">Image attached</span>
@@ -400,37 +397,51 @@
             <button type="button" onclick="clearDmImage()" class="text-xs text-rose-400 hover:underline">Remove</button>
           </div>
 
-          <form onsubmit="handleSendMessage(event)" class="p-3 bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center gap-2">
+          <!-- ANDROID-FRIENDLY STICKY MESSAGE COMPOSER -->
+          <form onsubmit="handleSendMessage(event)" class="p-2.5 sm:p-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center gap-2 shrink-0 z-20">
             <label class="p-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 cursor-pointer transition shrink-0" title="Attach Photo">
               <input id="dm-image-input" type="file" accept="image/*" class="hidden" onchange="handleDmImageSelect(event)" />
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             </label>
-            <input id="message-input" oninput="broadcastTyping()" type="text" placeholder="Write a message..." class="flex-1 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:opacity-50" />
-            <button id="message-send-btn" type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 hover:scale-105 transition disabled:opacity-40 shrink-0">
-              <svg class="w-4 h-4 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <input
+              id="message-input"
+              onfocus="scrollThreadToBottom()"
+              oninput="broadcastTyping()"
+              type="text"
+              autocomplete="off"
+              placeholder="Type a message..."
+              class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-base sm:text-sm focus:outline-none focus:border-emerald-500 disabled:opacity-50"
+            />
+            <button id="message-send-btn" type="submit" class="w-11 h-11 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 active:scale-95 transition disabled:opacity-40 shrink-0">
+              <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
           </form>
         </div>
       </section>
 
       <!-- COLUMN 3: PUBLIC PULSE FEED -->
-      <section id="col-feed" class="hidden md:flex w-full md:w-96 lg:w-[420px] bg-white dark:bg-obsidian-900 flex-col shrink-0">
-        <div class="px-4 py-3 border-b border-slate-200 dark:border-obsidian-800 space-y-2">
-          <div class="flex items-center justify-between">
+      <section id="col-feed" class="hidden md:flex w-full md:w-96 lg:w-[420px] bg-white dark:bg-obsidian-900 flex-col min-h-0 shrink-0 pb-14 md:pb-0">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-obsidian-800 space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <h2 class="font-display font-bold text-lg tracking-tight">Public Pulse</h2>
             </div>
-            <span id="feed-filter-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 cursor-pointer" onclick="clearFeedFilter()"></span>
+            <div class="flex items-center gap-1.5">
+              <span id="feed-filter-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 cursor-pointer" onclick="clearFeedFilter()"></span>
+              <button onclick="setMobileTab('chats')" class="md:hidden text-[11px] font-semibold text-emerald-400 px-2.5 py-1 rounded-lg bg-emerald-500/10">
+                ← Chats
+              </button>
+            </div>
           </div>
           <input id="feed-search" oninput="renderFeed()" type="text" placeholder="Search pulses or #hashtags..." class="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none focus:border-emerald-500/50 border border-transparent" />
         </div>
 
-        <form onsubmit="handleCreatePost(event)" class="p-3.5 border-b border-slate-200 dark:border-obsidian-800 space-y-2.5">
+        <form onsubmit="handleCreatePost(event)" class="p-3.5 border-b border-slate-200 dark:border-obsidian-800 space-y-2.5 shrink-0">
           <div class="flex gap-3">
-            <div id="composer-avatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-base shrink-0">😎</div>
+            <div id="composer-avatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-base overflow-hidden shrink-0">😎</div>
             <div class="flex-1 space-y-2">
-              <textarea id="post-input" rows="2" maxlength="280" placeholder="Broadcast to the live feed... (use #hashtags)" class="w-full bg-transparent text-sm resize-none focus:outline-none placeholder:text-slate-500"></textarea>
+              <textarea id="post-input" rows="2" maxlength="280" placeholder="Broadcast to the live feed... (use #hashtags)" class="w-full bg-transparent text-base sm:text-sm resize-none focus:outline-none placeholder:text-slate-500"></textarea>
               <div id="post-image-preview-wrap" class="hidden relative inline-block">
                 <img id="post-image-preview" src="" class="max-h-36 rounded-xl border border-obsidian-700" />
                 <button type="button" onclick="clearPostImage()" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs">✕</button>
@@ -455,26 +466,49 @@
       </section>
     </div>
 
-    <!-- MOBILE BOTTOM NAV -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-around z-30">
-      <button onclick="setMobileTab('chats')" id="mob-tab-chats" class="flex flex-col items-center gap-0.5 text-emerald-500 text-xs font-semibold">
+    <!-- MOBILE BOTTOM NAV (HIDES AUTOMATICALLY INSIDE OPEN CHAT THREAD SO KEYBOARD HAS FULL ROOM) -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-around z-30">
+      <button onclick="setMobileTab('chats')" id="mob-tab-chats" class="relative flex flex-col items-center gap-0.5 text-emerald-500 text-[11px] font-semibold px-3 py-1">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <span>Chats</span>
+        <span id="mob-chat-badge" class="hidden absolute top-0.5 right-2 px-1 min-w-[16px] h-4 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
       </button>
-      <button onclick="setMobileTab('feed')" id="mob-tab-feed" class="flex flex-col items-center gap-0.5 text-slate-400 text-xs font-medium">
+      <button onclick="setMobileTab('feed')" id="mob-tab-feed" class="flex flex-col items-center gap-0.5 text-slate-400 text-[11px] font-medium px-3 py-1">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span>Pulse Feed</span>
+        <span>Pulse</span>
       </button>
-      <button onclick="openProfileDrawer(state.me?.id)" class="flex flex-col items-center gap-0.5 text-slate-400 text-xs font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <button onclick="openAlertsModal()" id="mob-tab-alerts" class="relative flex flex-col items-center gap-0.5 text-slate-400 text-[11px] font-medium px-3 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+        <span id="mob-alert-badge" class="hidden absolute top-0.5 right-2 px-1 min-w-[16px] h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button onclick="openProfileDrawer(state.me?.id)" class="flex flex-col items-center gap-0.5 text-slate-400 text-[11px] font-medium px-3 py-1">
+        <div id="mob-nav-avatar" class="w-5 h-5 rounded-full bg-obsidian-800 flex items-center justify-center text-xs overflow-hidden">😎</div>
         <span>Profile</span>
       </button>
     </nav>
   </div>
 
+  <!-- NOTIFICATIONS / ALERTS MODAL -->
+  <div id="alerts-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[85dvh] bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base">Notifications</h3>
+          <p class="text-[11px] text-slate-400">New DMs, likes, replies & reposts</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="markAllAlertsSeen()" class="text-xs text-emerald-400 hover:underline font-medium">Mark all read</button>
+          <button onclick="closeAlertsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+        </div>
+      </div>
+      <div id="alerts-list-body" class="flex-1 overflow-y-auto divide-y divide-slate-200 dark:divide-obsidian-800"></div>
+    </div>
+  </div>
+
   <!-- ADMIN PANEL MODAL -->
   <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl max-h-[90vh] bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+    <div class="w-full max-w-2xl max-h-[90dvh] bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -497,14 +531,32 @@
     </div>
   </div>
 
-  <!-- EDIT PROFILE MODAL -->
-  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 rounded-2xl p-5 shadow-2xl">
+  <!-- EDIT PROFILE MODAL (WITH CUSTOM PROFILE PHOTO UPLOAD) -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 rounded-2xl p-5 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-display font-bold text-base">Edit Your Profile</h3>
         <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <form onsubmit="handleSaveProfile(event)" class="space-y-3">
+        <!-- CUSTOM PROFILE PICTURE UPLOAD -->
+        <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
+          <div id="edit-avatar-preview" class="w-14 h-14 rounded-full bg-obsidian-800 border border-emerald-500/40 flex items-center justify-center text-2xl overflow-hidden shrink-0">😎</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold">Profile Picture</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Upload a custom photo or use your emoji DP</p>
+            <div class="flex items-center gap-2 mt-2">
+              <label class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold cursor-pointer transition">
+                <input id="edit-avatar-file" type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoSelect(event)" />
+                Upload Photo
+              </label>
+              <button type="button" id="remove-photo-btn" onclick="clearProfilePhoto()" class="hidden text-xs text-rose-400 hover:underline">
+                Use Emoji
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs text-slate-400 mb-1">Display Name</label>
           <input id="edit-name" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm" />
@@ -520,7 +572,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Avatar Emoji</label>
+            <label class="block text-xs text-slate-400 mb-1">Fallback Emoji DP</label>
             <input id="edit-avatar" type="text" maxlength="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center" />
           </div>
         </div>
@@ -533,7 +585,7 @@
           <textarea id="edit-about" rows="3" maxlength="200" placeholder="Write your bio..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm resize-none"></textarea>
         </div>
         <p id="edit-profile-msg" class="text-xs hidden"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
+        <button id="save-profile-btn" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
           Save Profile Changes
         </button>
       </form>
@@ -559,6 +611,30 @@
   </div>
 
   <script>
+    const EMOJI_DP_POOL = [
+      '🦊','🐼','🦁','🐯','🐨','🐸','🦄','🐙','🦋','🐬',
+      '🦅','🦉','🐺','🦖','🐳','🦩','🦚','🐝','🐢','🦈',
+      '🚀','⚡','🔥','🌊','🌙','⭐','🍀','🌵','💎','🎧',
+      '🎮','🎨','🏀','⚽','🎸','🛸','🪐','🏔️','🌴','🍕'
+    ];
+
+    function getRandomEmojiDp() {
+      return EMOJI_DP_POOL[Math.floor(Math.random() * EMOJI_DP_POOL.length)];
+    }
+
+    function getUniqueEmojiForUser(seedStr = '') {
+      const used = new Set((state.profiles || []).map(p => p.avatar).filter(Boolean));
+      const available = EMOJI_DP_POOL.filter(e => !used.has(e));
+      const pool = available.length > 0 ? available : EMOJI_DP_POOL;
+      if (!seedStr) return pool[Math.floor(Math.random() * pool.length)];
+      return pool[Math.abs(hashCode(seedStr)) % pool.length];
+    }
+
+    function randomizeSignupEmoji() {
+      const input = document.getElementById('auth-avatar');
+      if (input) input.value = getRandomEmojiDp();
+    }
+
     function dismissSplashScreen() {
       const splash = document.getElementById('splash-screen');
       if (!splash || splash.classList.contains('splash-hide')) return;
@@ -567,6 +643,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      randomizeSignupEmoji();
       setTimeout(dismissSplashScreen, 1950);
     });
 
@@ -576,7 +653,6 @@
 
     const state = {
       authMode: 'login',
-      pendingSignupEmail: '',
       me: null,
       profiles: [],
       contacts: [],
@@ -596,10 +672,26 @@
       drawerTab: 'posts',
       pendingPostFile: null,
       pendingDmFile: null,
+      pendingAvatarFile: null,
+      clearCustomAvatar: false,
       realtimeReady: false,
       presenceChannel: null,
-      lastTypingSent: 0
+      pollTimer: null,
+      lastTypingSent: 0,
+      knownMessageIds: null,
+      knownInteractionIds: null,
+      lastToastAction: null,
+      toastTimeout: null
     };
+
+    // AVATAR RENDER HELPER (SUPPORTS CUSTOM PHOTO URL OR EMOJI DP)
+    function renderAvatarContent(user, imgClass = 'w-full h-full object-cover rounded-full') {
+      const val = (user?.avatar || '').trim();
+      if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('blob:')) {
+        return `<img src="${escapeHtml(val)}" alt="" class="${imgClass}" />`;
+      }
+      return escapeHtml(val || '😎');
+    }
 
     function renderVerifiedBadge(tier) {
       if (!tier || tier === 'none') return '';
@@ -615,28 +707,15 @@
       state.authMode = mode;
       const isSignup = mode === 'signup';
       document.getElementById('signup-fields').classList.toggle('hidden', !isSignup);
+      if (isSignup) randomizeSignupEmoji();
       document.getElementById('tab-login').className = !isSignup
         ? 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition'
         : 'py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
       document.getElementById('tab-signup').className = isSignup
         ? 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition'
         : 'py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
-      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Send 6-Digit Code' : 'Log In to PulseChat';
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account & Enter' : 'Log In to PulseChat';
       document.getElementById('auth-error').classList.add('hidden');
-    }
-
-    function showOtpStep(email) {
-      state.pendingSignupEmail = email;
-      document.getElementById('otp-target-email').textContent = email;
-      document.getElementById('otp-code-input').value = '';
-      document.getElementById('otp-msg').classList.add('hidden');
-      document.getElementById('auth-credentials-step').classList.add('hidden');
-      document.getElementById('auth-otp-step').classList.remove('hidden');
-    }
-
-    function cancelOtpStep() {
-      document.getElementById('auth-otp-step').classList.add('hidden');
-      document.getElementById('auth-credentials-step').classList.remove('hidden');
     }
 
     async function handleAuthSubmit(e) {
@@ -654,7 +733,7 @@
           const displayName = document.getElementById('auth-name').value.trim() || 'Pulse User';
           const handle = document.getElementById('auth-handle').value.trim().replace(/^@+/, '').toLowerCase() || ('user_' + Math.floor(1000 + Math.random() * 9000));
           const gender = document.getElementById('auth-gender').value;
-          const avatar = document.getElementById('auth-avatar').value.trim() || '⚡';
+          const avatar = document.getElementById('auth-avatar').value.trim() || getRandomEmojiDp();
           const phoneNumber = document.getElementById('auth-phone').value.trim();
 
           if (!phoneNumber) throw new Error('Please enter a phone number.');
@@ -663,23 +742,21 @@
             email,
             password,
             options: {
+              emailRedirectTo: window.location.href,
               data: { display_name: displayName, handle, gender, avatar, phone_number: phoneNumber }
             }
           });
           if (error) throw error;
           if (!data.session) {
-            showOtpStep(email);
+            errEl.className = 'text-xs text-emerald-400';
+            errEl.textContent = 'Confirmation email sent! Check your inbox (or spam), tap the confirmation link, then switch to Log In.';
+            errEl.classList.remove('hidden');
+            btn.disabled = false;
+            return;
           }
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) {
-            if ((error.message || '').toLowerCase().includes('email not confirmed')) {
-              showOtpStep(email);
-              await sb.auth.resend({ type: 'signup', email });
-              return;
-            }
-            throw error;
-          }
+          if (error) throw error;
         }
       } catch (err) {
         errEl.className = 'text-xs text-rose-400';
@@ -690,44 +767,11 @@
       }
     }
 
-    async function handleVerifyOtp(e) {
-      e.preventDefault();
-      const code = document.getElementById('otp-code-input').value.trim();
-      const msgEl = document.getElementById('otp-msg');
-      const btn = document.getElementById('otp-verify-btn');
-      msgEl.classList.add('hidden');
-      btn.disabled = true;
-
-      try {
-        const { error } = await sb.auth.verifyOtp({
-          email: state.pendingSignupEmail,
-          token: code,
-          type: 'signup'
-        });
-        if (error) throw error;
-        cancelOtpStep();
-      } catch (err) {
-        msgEl.className = 'text-xs text-center text-rose-400';
-        msgEl.textContent = err.message || 'Invalid or expired 6-digit code.';
-        msgEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function handleResendOtp() {
-      const msgEl = document.getElementById('otp-msg');
-      if (!state.pendingSignupEmail) return;
-      const { error } = await sb.auth.resend({
-        type: 'signup',
-        email: state.pendingSignupEmail
-      });
-      msgEl.className = error ? 'text-xs text-center text-rose-400' : 'text-xs text-center text-emerald-400';
-      msgEl.textContent = error ? error.message : 'New 6-digit code sent to your email!';
-      msgEl.classList.remove('hidden');
-    }
-
     async function handleLogout() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
       await sb.auth.signOut();
       state.me = null;
       state.activeChatUserId = null;
@@ -756,6 +800,7 @@
       const meta = user.user_metadata || {};
       const fallbackPhone = meta.phone_number || ('+1' + String(Math.abs(hashCode(user.id))).padStart(10, '0').slice(0, 10));
       const fallbackHandle = (meta.handle || ('user_' + user.id.slice(0, 8))).replace(/^@+/, '').toLowerCase();
+      const uniqueEmoji = meta.avatar || getUniqueEmojiForUser(user.id);
 
       const { data: created } = await sb
         .from('profiles')
@@ -763,7 +808,7 @@
           id: user.id,
           handle: fallbackHandle,
           display_name: meta.display_name || user.email?.split('@')[0] || 'Pulse User',
-          avatar: meta.avatar || '😎',
+          avatar: uniqueEmoji,
           about: meta.about || 'Hey there! I am using PulseChat.',
           gender: meta.gender || 'Prefer not to say',
           phone_number: fallbackPhone
@@ -787,7 +832,24 @@
       await ensureProfileExists(user);
       await refreshAllData(user.id);
       setupRealtime(user.id);
+      startAutoRefreshLoop(user.id);
     }
+
+    // AUTO-REFRESH LOOP + VISIBILITY SYNC (KEEPS DMS & FEED FRESH AUTOMATICALLY)
+    function startAutoRefreshLoop(myId) {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(() => {
+        if (state.me && document.visibilityState === 'visible') {
+          refreshAllData(myId);
+        }
+      }, 4000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.me) {
+        refreshAllData(state.me.id);
+      }
+    });
 
     async function refreshAllData(myId) {
       const { data: visibleProfiles } = await sb.rpc('get_visible_profiles');
@@ -810,16 +872,245 @@
       state.posts = postRes.data || [];
       state.interactions = intRes.data || [];
 
+      detectNewActivityAndNotify(myId);
+
       if (state.activeChatUserId) {
         await markThreadAsRead(state.activeChatUserId);
       }
 
       updateHeaderIdentity();
+      updateBadges();
       renderChatList();
       renderActiveThread();
       renderFeed();
       if (state.drawerUserId) renderProfileDrawer();
       if (!document.getElementById('admin-modal').classList.contains('hidden')) renderAdminModal();
+      if (!document.getElementById('alerts-modal').classList.contains('hidden')) renderAlertsModal();
+    }
+
+    // IN-APP TOAST + NOTIFICATIONS ENGINE
+    function detectNewActivityAndNotify(myId) {
+      const currentMsgIds = new Set(state.messages.map(m => m.id));
+      const currentIntIds = new Set(state.interactions.map(i => i.id));
+
+      if (state.knownMessageIds !== null) {
+        const newIncomingDms = state.messages.filter(m =>
+          !state.knownMessageIds.has(m.id) &&
+          m.receiver_id === myId &&
+          m.sender_id !== myId &&
+          !iMutedThem(m.sender_id) &&
+          !iBlockedThem(m.sender_id)
+        );
+        if (newIncomingDms.length > 0) {
+          const latest = newIncomingDms[newIncomingDms.length - 1];
+          const sender = getProfile(latest.sender_id);
+          if (state.activeChatUserId !== sender.id) {
+            showToast(
+              '💬',
+              `New message from ${sender.display_name}`,
+              latest.content || '📷 Sent a photo',
+              () => openChatWith(sender.id, iAddedThem(sender.id) ? 'contact' : 'feed')
+            );
+          }
+        }
+      }
+
+      if (state.knownInteractionIds !== null) {
+        const myPostIds = new Set(state.posts.filter(p => p.author_id === myId).map(p => p.id));
+        const newEngagements = state.interactions.filter(i =>
+          !state.knownInteractionIds.has(i.id) &&
+          i.user_id !== myId &&
+          myPostIds.has(i.post_id) &&
+          !iBlockedThem(i.user_id)
+        );
+        if (newEngagements.length > 0) {
+          const latest = newEngagements[newEngagements.length - 1];
+          const actor = getProfile(latest.user_id);
+          const actionText = latest.type === 'like'
+            ? 'liked your Pulse'
+            : (latest.type === 'repost' ? 'reposted your Pulse' : `replied: "${latest.comment_text || ''}"`);
+          const icon = latest.type === 'like' ? '♥' : (latest.type === 'repost' ? '↻' : '💬');
+          showToast(icon, actor.display_name, actionText, () => {
+            if (window.innerWidth < 768) setMobileTab('feed');
+            else setDesktopView('split');
+          });
+        }
+      }
+
+      state.knownMessageIds = currentMsgIds;
+      state.knownInteractionIds = currentIntIds;
+    }
+
+    function showToast(icon, title, body, onClickAction = null) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      state.lastToastAction = onClickAction;
+      banner.classList.remove('hidden');
+
+      if (state.toastTimeout) clearTimeout(state.toastTimeout);
+      state.toastTimeout = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    function handleToastClick() {
+      hideToast();
+      if (typeof state.lastToastAction === 'function') state.lastToastAction();
+    }
+
+    function getAlertsSeenTimestamp() {
+      if (!state.me) return 0;
+      return Number(localStorage.getItem(`pulse_alerts_seen_${state.me.id}`) || '0');
+    }
+
+    function markAllAlertsSeen() {
+      if (!state.me) return;
+      localStorage.setItem(`pulse_alerts_seen_${state.me.id}`, String(Date.now()));
+      updateBadges();
+      renderAlertsModal();
+    }
+
+    function buildAlertsList() {
+      if (!state.me) return [];
+      const myId = state.me.id;
+      const myPostsMap = new Map(state.posts.filter(p => p.author_id === myId).map(p => [p.id, p]));
+      const items = [];
+
+      // 1. Incoming DMs
+      state.messages.forEach(m => {
+        if (m.receiver_id === myId && m.sender_id !== myId && !iBlockedThem(m.sender_id)) {
+          const sender = getProfile(m.sender_id);
+          items.push({
+            id: 'dm_' + m.id,
+            time: new Date(m.created_at).getTime(),
+            created_at: m.created_at,
+            actor: sender,
+            icon: '💬',
+            text: `sent you a message: "${m.content || '📷 Photo'}"`,
+            action: () => {
+              closeAlertsModal();
+              openChatWith(sender.id, iAddedThem(sender.id) ? 'contact' : 'feed');
+            }
+          });
+        }
+      });
+
+      // 2. Likes, Comments & Reposts on my Posts
+      state.interactions.forEach(i => {
+        if (i.user_id !== myId && myPostsMap.has(i.post_id) && !iBlockedThem(i.user_id)) {
+          const actor = getProfile(i.user_id);
+          const post = myPostsMap.get(i.post_id);
+          const snippet = (post.content || '').slice(0, 42);
+          let icon = '♥';
+          let text = `liked your Pulse "${snippet}"`;
+          if (i.type === 'repost') {
+            icon = '↻';
+            text = `reposted your Pulse "${snippet}"`;
+          } else if (i.type === 'comment') {
+            icon = '💬';
+            text = `commented "${i.comment_text || ''}" on your Pulse`;
+          }
+          items.push({
+            id: 'int_' + i.id,
+            time: new Date(i.created_at).getTime(),
+            created_at: i.created_at,
+            actor,
+            icon,
+            text,
+            action: () => {
+              closeAlertsModal();
+              if (window.innerWidth < 768) setMobileTab('feed');
+              else setDesktopView('split');
+            }
+          });
+        }
+      });
+
+      return items.sort((a, b) => b.time - a.time).slice(0, 50);
+    }
+
+    function updateBadges() {
+      if (!state.me) return;
+      const myId = state.me.id;
+
+      // Unread DMs count
+      const unreadDms = state.messages.filter(m =>
+        m.receiver_id === myId &&
+        !m.read_at &&
+        !iMutedThem(m.sender_id) &&
+        !iBlockedThem(m.sender_id)
+      ).length;
+
+      const chatHeaderBadge = document.getElementById('chats-header-unread');
+      const mobChatBadge = document.getElementById('mob-chat-badge');
+      const deskChatBadge = document.getElementById('desk-chat-badge');
+      if (unreadDms > 0) {
+        chatHeaderBadge.textContent = unreadDms;
+        chatHeaderBadge.classList.remove('hidden');
+        mobChatBadge.textContent = unreadDms;
+        mobChatBadge.classList.remove('hidden');
+        deskChatBadge.classList.remove('hidden');
+      } else {
+        chatHeaderBadge.classList.add('hidden');
+        mobChatBadge.classList.add('hidden');
+        deskChatBadge.classList.add('hidden');
+      }
+
+      // Unseen Alerts count
+      const seenAfter = getAlertsSeenTimestamp();
+      const unseenAlerts = buildAlertsList().filter(a => a.time > seenAfter).length;
+
+      ['mob-alert-badge', 'mob-top-alert-badge', 'desk-alert-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (unseenAlerts > 0) {
+          el.textContent = unseenAlerts > 9 ? '9+' : unseenAlerts;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function openAlertsModal() {
+      document.getElementById('alerts-modal').classList.remove('hidden');
+      renderAlertsModal();
+      markAllAlertsSeen();
+    }
+
+    function closeAlertsModal() {
+      document.getElementById('alerts-modal').classList.add('hidden');
+    }
+
+    function renderAlertsModal() {
+      const body = document.getElementById('alerts-list-body');
+      const alerts = buildAlertsList();
+      window._currentAlerts = alerts;
+
+      if (alerts.length === 0) {
+        body.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No notifications yet. When you get a new message, like, comment, or repost, it shows up here.</div>`;
+        return;
+      }
+
+      body.innerHTML = alerts.map((a, idx) => `
+        <button onclick="window._currentAlerts[${idx}].action()" class="w-full p-3.5 flex items-start gap-3 text-left hover:bg-slate-50 dark:hover:bg-obsidian-850/70 transition">
+          <div class="relative shrink-0">
+            <div class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-sm overflow-hidden">${renderAvatarContent(a.actor)}</div>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-obsidian-900 border border-obsidian-700 flex items-center justify-center text-[10px]">${a.icon}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs leading-snug">
+              <span class="font-semibold text-white">${escapeHtml(a.actor.display_name)}</span>
+              <span class="text-slate-300"> ${escapeHtml(a.text)}</span>
+            </p>
+            <p class="text-[10px] font-mono text-slate-400 mt-1">${formatTime(a.created_at)}</p>
+          </div>
+        </button>
+      `).join('');
     }
 
     function setupRealtime(myId) {
@@ -882,9 +1173,9 @@
     function updateHeaderIdentity() {
       if (!state.me) return;
       document.getElementById('header-handle').innerHTML = `@${escapeHtml(state.me.handle)} ${renderVerifiedBadge(state.me.verified_tier)}`;
-      document.getElementById('rail-avatar-btn').textContent = state.me.avatar || '😎';
-      document.getElementById('mobile-avatar-btn').textContent = state.me.avatar || '😎';
-      document.getElementById('composer-avatar').textContent = state.me.avatar || '😎';
+      document.getElementById('rail-avatar-btn').innerHTML = renderAvatarContent(state.me);
+      document.getElementById('mob-nav-avatar').innerHTML = renderAvatarContent(state.me);
+      document.getElementById('composer-avatar').innerHTML = renderAvatarContent(state.me);
 
       const isAdmin = Boolean(state.me.is_admin);
       document.getElementById('rail-admin-btn').classList.toggle('hidden', !isAdmin);
@@ -995,7 +1286,7 @@
             ${filteredUsers.map(u => `
               <div class="p-3 flex items-center justify-between gap-2 bg-white dark:bg-obsidian-900">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-8 h-8 rounded-full bg-obsidian-800 flex items-center justify-center text-sm shrink-0">${escapeHtml(u.avatar)}</span>
+                  <span class="w-8 h-8 rounded-full bg-obsidian-800 flex items-center justify-center text-sm overflow-hidden shrink-0">${renderAvatarContent(u)}</span>
                   <div class="min-w-0">
                     <p class="text-sm font-semibold truncate flex items-center gap-1">
                       <span class="truncate">${escapeHtml(u.display_name)}</span>
@@ -1064,14 +1355,21 @@
       document.getElementById('dm-image-preview-wrap').classList.add('hidden');
     }
 
-    // EDIT PROFILE
+    // EDIT PROFILE & CUSTOM PROFILE PHOTO
     function openEditProfileModal() {
       if (!state.me) return;
+      state.pendingAvatarFile = null;
+      state.clearCustomAvatar = false;
+      const currentVal = (state.me.avatar || '').trim();
+      const hasCustomPhoto = currentVal.startsWith('http://') || currentVal.startsWith('https://');
+
       document.getElementById('edit-name').value = state.me.display_name || '';
       document.getElementById('edit-gender').value = state.me.gender || 'Prefer not to say';
-      document.getElementById('edit-avatar').value = state.me.avatar || '😎';
+      document.getElementById('edit-avatar').value = hasCustomPhoto ? getUniqueEmojiForUser(state.me.id) : (currentVal || '😎');
       document.getElementById('edit-phone').value = state.me.phone_number || '';
       document.getElementById('edit-about').value = state.me.about || '';
+      document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(state.me);
+      document.getElementById('remove-photo-btn').classList.toggle('hidden', !hasCustomPhoto);
       document.getElementById('edit-profile-msg').classList.add('hidden');
       document.getElementById('edit-profile-modal').classList.remove('hidden');
     }
@@ -1080,23 +1378,55 @@
       document.getElementById('edit-profile-modal').classList.add('hidden');
     }
 
+    function handleProfilePhotoSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.pendingAvatarFile = file;
+      state.clearCustomAvatar = false;
+      const url = URL.createObjectURL(file);
+      document.getElementById('edit-avatar-preview').innerHTML = `<img src="${url}" class="w-full h-full object-cover rounded-full" />`;
+      document.getElementById('remove-photo-btn').classList.remove('hidden');
+    }
+
+    function clearProfilePhoto() {
+      state.pendingAvatarFile = null;
+      state.clearCustomAvatar = true;
+      document.getElementById('edit-avatar-file').value = '';
+      const emoji = document.getElementById('edit-avatar').value.trim() || getRandomEmojiDp();
+      document.getElementById('edit-avatar-preview').textContent = emoji;
+      document.getElementById('remove-photo-btn').classList.add('hidden');
+    }
+
     async function handleSaveProfile(e) {
       e.preventDefault();
       if (!state.me) return;
       const msgEl = document.getElementById('edit-profile-msg');
+      const saveBtn = document.getElementById('save-profile-btn');
+      saveBtn.disabled = true;
       msgEl.classList.remove('hidden');
+      msgEl.className = 'text-xs text-slate-400';
+      msgEl.textContent = 'Saving profile...';
+
+      let finalAvatar = state.me.avatar;
+      if (state.pendingAvatarFile) {
+        const uploadedUrl = await uploadMediaFile(state.pendingAvatarFile);
+        if (uploadedUrl) finalAvatar = uploadedUrl;
+      } else if (state.clearCustomAvatar || !(state.me.avatar || '').startsWith('http')) {
+        finalAvatar = document.getElementById('edit-avatar').value.trim() || getRandomEmojiDp();
+      }
 
       const { error } = await sb
         .from('profiles')
         .update({
           display_name: document.getElementById('edit-name').value.trim(),
           gender: document.getElementById('edit-gender').value,
-          avatar: document.getElementById('edit-avatar').value.trim() || '😎',
+          avatar: finalAvatar,
           phone_number: document.getElementById('edit-phone').value.trim(),
           about: document.getElementById('edit-about').value.trim()
         })
         .eq('id', state.me.id);
 
+      saveBtn.disabled = false;
       if (error) {
         msgEl.className = 'text-xs text-rose-400';
         msgEl.textContent = error.message;
@@ -1115,7 +1445,7 @@
         id: userId,
         display_name: 'Member',
         handle: 'member',
-        avatar: '👤',
+        avatar: getUniqueEmojiForUser(userId),
         about: '',
         gender: 'Prefer not to say',
         verified_tier: 'none',
@@ -1234,6 +1564,7 @@
       state.messages.forEach(m => {
         if (unreadIds.includes(m.id)) m.read_at = nowIso;
       });
+      updateBadges();
     }
 
     async function deleteMessage(msgId) {
@@ -1243,7 +1574,7 @@
       else await refreshAllData(state.me.id);
     }
 
-    // CHATS
+    // CHATS (SORTED WITH NEWEST DM ALWAYS AT THE TOP)
     function setChatFilter(filter) {
       state.chatFilter = filter;
       ['all', 'contacts', 'feed_chats'].forEach(f => {
@@ -1290,17 +1621,23 @@
         ));
       }
 
-      if (users.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No chats yet. Tap <b>+ Contact</b> to add a friend by phone/handle, or message someone from the <b>Public Pulse</b> feed.</div>`;
-        return;
-      }
-
-      container.innerHTML = users.map(u => {
+      // Sort newest DM conversation at the top
+      const enriched = users.map(u => {
         const threadMsgs = state.messages.filter(m =>
           (m.sender_id === state.me.id && m.receiver_id === u.id) ||
           (m.sender_id === u.id && m.receiver_id === state.me.id)
         );
-        const lastMsg = threadMsgs[threadMsgs.length - 1];
+        const lastMsg = threadMsgs[threadMsgs.length - 1] || null;
+        const latestTime = lastMsg ? new Date(lastMsg.created_at).getTime() : 0;
+        return { u, threadMsgs, lastMsg, latestTime };
+      }).sort((a, b) => b.latestTime - a.latestTime);
+
+      if (enriched.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No chats yet. Tap <b>+ Contact</b> to add a friend by phone/handle, or message someone from the <b>Public Pulse</b> feed.</div>`;
+        return;
+      }
+
+      container.innerHTML = enriched.map(({ u, threadMsgs, lastMsg }) => {
         const unreadCount = threadMsgs.filter(m => m.sender_id === u.id && m.receiver_id === state.me.id && !m.read_at).length;
         const added = iAddedThem(u.id);
         const blocked = iBlockedThem(u.id);
@@ -1317,9 +1654,9 @@
               : '@' + escapeHtml(u.handle));
 
         return `
-          <button onclick="openChatWith('${u.id}', '${src}')" class="w-full px-4 py-3 flex items-center gap-3 text-left transition ${active ? 'bg-emerald-500/10' : 'hover:bg-slate-50 dark:hover:bg-obsidian-850/70'}">
+          <button onclick="openChatWith('${u.id}', '${src}')" class="w-full px-4 py-3 flex items-center gap-3 text-left transition ${active ? 'bg-emerald-500/10' : (unreadCount > 0 ? 'bg-emerald-500/[0.04] hover:bg-obsidian-850/70' : 'hover:bg-slate-50 dark:hover:bg-obsidian-850/70')}">
             <div class="relative shrink-0">
-              <div class="w-11 h-11 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-lg">${escapeHtml(u.avatar)}</div>
+              <div class="w-11 h-11 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-lg overflow-hidden">${renderAvatarContent(u)}</div>
               ${online ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-obsidian-900"></span>' : ''}
             </div>
             <div class="flex-1 min-w-0">
@@ -1329,10 +1666,10 @@
                   ${renderVerifiedBadge(u.verified_tier)}
                   ${muted ? '<span class="text-[10px] text-slate-500">🔇</span>' : ''}
                 </span>
-                <span class="text-[10px] font-mono text-slate-400 shrink-0">${lastMsg ? formatTime(lastMsg.created_at) : ''}</span>
+                <span class="text-[10px] font-mono ${unreadCount > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'} shrink-0">${lastMsg ? formatTime(lastMsg.created_at) : ''}</span>
               </div>
               <div class="flex items-center justify-between gap-1.5 mt-0.5">
-                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${previewText}</p>
+                <p class="text-xs ${unreadCount > 0 ? 'text-slate-100 font-medium' : 'text-slate-500 dark:text-slate-400'} truncate">${previewText}</p>
                 <div class="flex items-center gap-1 shrink-0">
                   ${unreadCount > 0 && !muted
                     ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">${unreadCount}</span>`
@@ -1354,18 +1691,31 @@
       await markThreadAsRead(userId);
       renderChatList();
       renderActiveThread();
+      scrollThreadToBottom();
 
       if (window.innerWidth < 768) {
         document.getElementById('col-chat-list').classList.add('hidden');
         document.getElementById('col-feed').classList.add('hidden');
         document.getElementById('col-chat-thread').classList.remove('hidden');
         document.getElementById('col-chat-thread').classList.add('flex');
+        // Hide bottom nav inside active thread so Android keyboard + message box have full screen room
+        document.getElementById('mobile-bottom-nav').classList.add('hidden');
       }
     }
 
     function closeMobileThread() {
       state.activeChatUserId = null;
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
       setMobileTab('chats');
+    }
+
+    function scrollThreadToBottom() {
+      const msgContainer = document.getElementById('messages-container');
+      if (msgContainer) {
+        setTimeout(() => {
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+        }, 60);
+      }
     }
 
     function renderActiveThread() {
@@ -1392,7 +1742,7 @@
       const isFeedLimited = !iAdded && state.chatSource === 'feed';
       const feedSentCount = getFeedSentCountTo(other.id);
 
-      document.getElementById('thread-avatar').textContent = other.avatar || '👤';
+      document.getElementById('thread-avatar').innerHTML = renderAvatarContent(other);
       document.getElementById('thread-online-dot').classList.toggle('hidden', !online);
       document.getElementById('thread-name').textContent = other.display_name;
       document.getElementById('thread-verified').innerHTML = renderVerifiedBadge(other.verified_tier);
@@ -1404,13 +1754,13 @@
       const badge = document.getElementById('thread-badge');
       if (blockedByMe) {
         badge.textContent = 'Blocked';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-rose-500/15 text-rose-400';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-rose-500/15 text-rose-400';
       } else if (iAdded) {
         badge.textContent = mutual ? 'Mutual' : 'Contact';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400';
       } else {
         badge.textContent = 'From Feed';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-400';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-400';
       }
 
       document.getElementById('thread-add-btn').classList.toggle('hidden', iAdded || blockedByMe);
@@ -1438,21 +1788,21 @@
         banner.classList.remove('hidden');
         const remaining = Math.max(0, 2 - feedSentCount);
         if (remaining > 0) {
-          bannerText.textContent = `Live Feed chat: ${remaining} message${remaining === 1 ? '' : 's'} left. Add as contact to unlock unlimited messages. Phone number hidden.`;
+          bannerText.textContent = `Live Feed chat: ${remaining} message${remaining === 1 ? '' : 's'} left. Add as contact for unlimited messages.`;
           input.disabled = false;
           sendBtn.disabled = false;
-          input.placeholder = `Send feed message (${remaining} left)...`;
+          input.placeholder = `Message (${remaining} left)...`;
         } else {
-          bannerText.textContent = `2-message Live Feed limit reached. Tap "+ Contact" to keep chatting.`;
+          bannerText.textContent = `2-message limit reached. Tap "+ Contact" to keep chatting.`;
           input.disabled = true;
           sendBtn.disabled = true;
-          input.placeholder = '2-message limit reached — Add Contact to continue...';
+          input.placeholder = 'Add Contact to continue...';
         }
       } else {
         banner.classList.add('hidden');
         input.disabled = false;
         sendBtn.disabled = false;
-        input.placeholder = 'Write a message...';
+        input.placeholder = 'Type a message...';
       }
 
       const msgs = state.messages.filter(m =>
@@ -1461,6 +1811,8 @@
       );
 
       const msgContainer = document.getElementById('messages-container');
+      const wasAtBottom = msgContainer.scrollHeight - msgContainer.scrollTop - msgContainer.clientHeight < 100;
+
       msgContainer.innerHTML = msgs.map(m => {
         const mine = m.sender_id === state.me.id;
         const receipt = mine ? (m.read_at ? '✓✓' : '✓') : '';
@@ -1471,7 +1823,7 @@
                 🗑
               </button>
             ` : ''}
-            <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm shadow-xs ${
+            <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-sm shadow-xs ${
               mine
                 ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-br-sm'
                 : 'bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 rounded-bl-sm'
@@ -1485,7 +1837,10 @@
           </div>
         `;
       }).join('');
-      msgContainer.scrollTop = msgContainer.scrollHeight;
+
+      if (wasAtBottom) {
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
     }
 
     async function handleSendMessage(e) {
@@ -1517,6 +1872,7 @@
         alert('Message blocked: ' + error.message);
       } else {
         await refreshAllData(state.me.id);
+        scrollThreadToBottom();
       }
     }
 
@@ -1672,8 +2028,8 @@
         <article class="p-4 hover:bg-slate-50/60 dark:hover:bg-obsidian-850/40 transition">
           ${repostLabel ? `<div class="text-[11px] font-medium text-emerald-400 mb-1.5 flex items-center gap-1">↻ ${escapeHtml(repostLabel)}</div>` : ''}
           <div class="flex gap-3">
-            <button onclick="openProfileDrawer('${author.id}')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-base shrink-0">
-              ${escapeHtml(author.avatar)}
+            <button onclick="openProfileDrawer('${author.id}')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-base overflow-hidden shrink-0">
+              ${renderAvatarContent(author)}
             </button>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
@@ -1780,8 +2136,8 @@
 
       body.innerHTML = `
         <div class="p-6 text-center border-b border-slate-200 dark:border-obsidian-800">
-          <div class="w-20 h-20 mx-auto rounded-full bg-obsidian-800 border-2 border-emerald-500/40 flex items-center justify-center text-4xl mb-3">
-            ${escapeHtml(user.avatar)}
+          <div class="w-20 h-20 mx-auto rounded-full bg-obsidian-800 border-2 border-emerald-500/40 flex items-center justify-center text-4xl overflow-hidden mb-3">
+            ${renderAvatarContent(user)}
           </div>
           <h4 class="font-display font-bold text-xl flex items-center justify-center gap-1.5">
             <span>${escapeHtml(user.display_name)}</span>
@@ -1798,13 +2154,16 @@
           <div class="mt-4 flex flex-wrap justify-center gap-2">
             ${isMe ? `
               <button onclick="closeProfileDrawer(); openEditProfileModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
-                Edit Profile & Bio
+                Edit Profile & Photo
               </button>
               ${state.me?.is_admin ? `
                 <button onclick="closeProfileDrawer(); openAdminModal()" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 text-xs font-semibold">
                   Admin Panel
                 </button>
               ` : ''}
+              <button onclick="handleLogout()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-300 text-xs font-semibold">
+                Log Out
+              </button>
               <button onclick="handleDeleteAccount()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
                 Delete Account
               </button>
@@ -1864,6 +2223,14 @@
       feed.classList.toggle('hidden', view === 'chats');
       if (view !== 'chats') feed.classList.add('md:flex');
       if (view !== 'feed') thread.classList.add('md:flex');
+
+      ['split', 'chats', 'feed'].forEach(v => {
+        const el = document.getElementById('nav-' + v);
+        if (!el) return;
+        el.className = v === view
+          ? 'relative flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-[10px] font-semibold transition'
+          : 'relative flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 text-[10px] font-medium transition';
+      });
     }
 
     function setMobileTab(tab) {
@@ -1871,20 +2238,25 @@
       const list = document.getElementById('col-chat-list');
       const thread = document.getElementById('col-chat-thread');
       const feed = document.getElementById('col-feed');
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
 
       if (tab === 'chats') {
         list.classList.remove('hidden');
         thread.classList.add('hidden');
         feed.classList.add('hidden');
         document.getElementById('mob-tab-chats').classList.add('text-emerald-500');
+        document.getElementById('mob-tab-chats').classList.remove('text-slate-400');
         document.getElementById('mob-tab-feed').classList.remove('text-emerald-500');
+        document.getElementById('mob-tab-feed').classList.add('text-slate-400');
       } else {
         list.classList.add('hidden');
         thread.classList.add('hidden');
         feed.classList.remove('hidden');
         feed.classList.add('flex');
         document.getElementById('mob-tab-feed').classList.add('text-emerald-500');
+        document.getElementById('mob-tab-feed').classList.remove('text-slate-400');
         document.getElementById('mob-tab-chats').classList.remove('text-emerald-500');
+        document.getElementById('mob-tab-chats').classList.add('text-slate-400');
       }
     }
 
