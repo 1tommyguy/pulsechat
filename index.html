@@ -335,7 +335,7 @@
         <div id="chat-list-container" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-obsidian-800/60"></div>
       </section>
 
-      <!-- COLUMN 2: PRIVATE THREAD -->
+      <!-- COLUMN 2: PRIVATE THREAD (MOBILE & DESKTOP NATIVE VIEWPORT) -->
       <section id="col-chat-thread" class="hidden md:flex flex-1 flex-col min-h-0 h-full bg-slate-50 dark:bg-obsidian-950 chat-wallpaper border-r border-slate-200 dark:border-obsidian-800 relative">
         <div id="thread-empty" class="flex-1 flex flex-col items-center justify-center text-center p-6">
           <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl mb-4">💬</div>
@@ -346,6 +346,7 @@
         </div>
 
         <div id="thread-active" class="hidden flex-1 flex flex-col min-h-0 h-full">
+          <!-- THREAD TOP HEADER -->
           <div class="px-3.5 py-2.5 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
               <button onclick="closeMobileThread()" class="md:hidden p-1.5 -ml-1 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-200 hover:text-emerald-400 shrink-0 flex items-center gap-1 text-xs font-semibold">
@@ -384,8 +385,10 @@
             <span id="thread-limit-text" class="text-amber-300"></span>
           </div>
 
+          <!-- SCROLLABLE MESSAGES AREA -->
           <div id="messages-container" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5"></div>
 
+          <!-- DM IMAGE PREVIEW -->
           <div id="dm-image-preview-wrap" class="hidden px-4 py-2 bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
               <img id="dm-image-preview" src="" class="h-12 w-12 object-cover rounded-lg border border-obsidian-700" />
@@ -394,6 +397,7 @@
             <button type="button" onclick="clearDmImage()" class="text-xs text-rose-400 hover:underline">Remove</button>
           </div>
 
+          <!-- ANDROID-FRIENDLY STICKY MESSAGE COMPOSER -->
           <form onsubmit="handleSendMessage(event)" class="p-2.5 sm:p-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center gap-2 shrink-0 z-20">
             <label class="p-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 cursor-pointer transition shrink-0" title="Attach Photo">
               <input id="dm-image-input" type="file" accept="image/*" class="hidden" onchange="handleDmImageSelect(event)" />
@@ -462,7 +466,7 @@
       </section>
     </div>
 
-    <!-- MOBILE BOTTOM NAV -->
+    <!-- MOBILE BOTTOM NAV (HIDES AUTOMATICALLY INSIDE OPEN CHAT THREAD SO KEYBOARD HAS FULL ROOM) -->
     <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-around z-30">
       <button onclick="setMobileTab('chats')" id="mob-tab-chats" class="relative flex flex-col items-center gap-0.5 text-emerald-500 text-[11px] font-semibold px-3 py-1">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -488,16 +492,13 @@
   <!-- NOTIFICATIONS / ALERTS MODAL -->
   <div id="alerts-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[85dvh] bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between gap-2">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
         <div>
           <h3 class="font-display font-bold text-base">Notifications</h3>
           <p class="text-[11px] text-slate-400">New DMs, likes, replies & reposts</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="enable-phone-alerts-btn" onclick="requestPhoneNotifications()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 text-[11px] font-semibold">
-            🔔 Phone Alerts
-          </button>
-          <button onclick="markAllAlertsSeen()" class="text-xs text-slate-400 hover:text-emerald-400 font-medium">Read all</button>
+          <button onclick="markAllAlertsSeen()" class="text-xs text-emerald-400 hover:underline font-medium">Mark all read</button>
           <button onclick="closeAlertsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
         </div>
       </div>
@@ -530,7 +531,7 @@
     </div>
   </div>
 
-  <!-- EDIT PROFILE MODAL -->
+  <!-- EDIT PROFILE MODAL (WITH CUSTOM PROFILE PHOTO UPLOAD) -->
   <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 rounded-2xl p-5 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-3">
@@ -538,6 +539,7 @@
         <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <form onsubmit="handleSaveProfile(event)" class="space-y-3">
+        <!-- CUSTOM PROFILE PICTURE UPLOAD -->
         <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
           <div id="edit-avatar-preview" class="w-14 h-14 rounded-full bg-obsidian-800 border border-emerald-500/40 flex items-center justify-center text-2xl overflow-hidden shrink-0">😎</div>
           <div class="flex-1 min-w-0">
@@ -642,7 +644,6 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       randomizeSignupEmoji();
-      updatePhoneAlertButtonUI();
       setTimeout(dismissSplashScreen, 1950);
     });
 
@@ -652,4 +653,1638 @@
 
     const state = {
       authMode: 'login',
-      me
+      me: null,
+      profiles: [],
+      contacts: [],
+      blocked: [],
+      muted: [],
+      messages: [],
+      posts: [],
+      interactions: [],
+      onlineUsers: new Set(),
+      typingUsers: new Map(),
+      activeChatUserId: null,
+      chatSource: 'contact',
+      chatFilter: 'all',
+      mobileTab: 'chats',
+      desktopView: 'split',
+      drawerUserId: null,
+      drawerTab: 'posts',
+      pendingPostFile: null,
+      pendingDmFile: null,
+      pendingAvatarFile: null,
+      clearCustomAvatar: false,
+      realtimeReady: false,
+      presenceChannel: null,
+      pollTimer: null,
+      lastTypingSent: 0,
+      knownMessageIds: null,
+      knownInteractionIds: null,
+      lastToastAction: null,
+      toastTimeout: null
+    };
+
+    // AVATAR RENDER HELPER (SUPPORTS CUSTOM PHOTO URL OR EMOJI DP)
+    function renderAvatarContent(user, imgClass = 'w-full h-full object-cover rounded-full') {
+      const val = (user?.avatar || '').trim();
+      if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('blob:')) {
+        return `<img src="${escapeHtml(val)}" alt="" class="${imgClass}" />`;
+      }
+      return escapeHtml(val || '😎');
+    }
+
+    function renderVerifiedBadge(tier) {
+      if (!tier || tier === 'none') return '';
+      const fill = tier === 'gray' ? '#94A3B8' : '#38BDF8';
+      return `
+        <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="${fill}">
+          <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
+        </svg>
+      `;
+    }
+
+    function switchAuthMode(mode) {
+      state.authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('signup-fields').classList.toggle('hidden', !isSignup);
+      if (isSignup) randomizeSignupEmoji();
+      document.getElementById('tab-login').className = !isSignup
+        ? 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition'
+        : 'py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+      document.getElementById('tab-signup').className = isSignup
+        ? 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-obsidian-800 shadow-sm transition'
+        : 'py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account & Enter' : 'Log In to PulseChat';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('auth-error');
+      const btn = document.getElementById('auth-submit-btn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      try {
+        if (state.authMode === 'signup') {
+          const displayName = document.getElementById('auth-name').value.trim() || 'Pulse User';
+          const handle = document.getElementById('auth-handle').value.trim().replace(/^@+/, '').toLowerCase() || ('user_' + Math.floor(1000 + Math.random() * 9000));
+          const gender = document.getElementById('auth-gender').value;
+          const avatar = document.getElementById('auth-avatar').value.trim() || getRandomEmojiDp();
+          const phoneNumber = document.getElementById('auth-phone').value.trim();
+
+          if (!phoneNumber) throw new Error('Please enter a phone number.');
+
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: window.location.href,
+              data: { display_name: displayName, handle, gender, avatar, phone_number: phoneNumber }
+            }
+          });
+          if (error) throw error;
+          if (!data.session) {
+            errEl.className = 'text-xs text-emerald-400';
+            errEl.textContent = 'Confirmation email sent! Check your inbox (or spam), tap the confirmation link, then switch to Log In.';
+            errEl.classList.remove('hidden');
+            btn.disabled = false;
+            return;
+          }
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+      } catch (err) {
+        errEl.className = 'text-xs text-rose-400';
+        errEl.textContent = err.message || 'Authentication failed.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      await sb.auth.signOut();
+      state.me = null;
+      state.activeChatUserId = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    async function handleDeleteAccount() {
+      if (!state.me) return;
+      const ok = confirm('Permanently delete your PulseChat account, profile, posts, and messages? This cannot be undone.');
+      if (!ok) return;
+
+      const { error } = await sb.rpc('delete_own_account');
+      if (error) {
+        alert('Could not delete account: ' + error.message);
+        return;
+      }
+      closeProfileDrawer();
+      await handleLogout();
+    }
+
+    async function ensureProfileExists(user) {
+      const { data: existing } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (existing) return existing;
+
+      const meta = user.user_metadata || {};
+      const fallbackPhone = meta.phone_number || ('+1' + String(Math.abs(hashCode(user.id))).padStart(10, '0').slice(0, 10));
+      const fallbackHandle = (meta.handle || ('user_' + user.id.slice(0, 8))).replace(/^@+/, '').toLowerCase();
+      const uniqueEmoji = meta.avatar || getUniqueEmojiForUser(user.id);
+
+      const { data: created } = await sb
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          handle: fallbackHandle,
+          display_name: meta.display_name || user.email?.split('@')[0] || 'Pulse User',
+          avatar: uniqueEmoji,
+          about: meta.about || 'Hey there! I am using PulseChat.',
+          gender: meta.gender || 'Prefer not to say',
+          phone_number: fallbackPhone
+        }, { onConflict: 'id' })
+        .select()
+        .single();
+
+      return created;
+    }
+
+    function hashCode(s) {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+      return h;
+    }
+
+    async function bootstrapUserSession(user) {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      await ensureProfileExists(user);
+      await refreshAllData(user.id);
+      setupRealtime(user.id);
+      startAutoRefreshLoop(user.id);
+    }
+
+    // AUTO-REFRESH LOOP + VISIBILITY SYNC (KEEPS DMS & FEED FRESH AUTOMATICALLY)
+    function startAutoRefreshLoop(myId) {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(() => {
+        if (state.me && document.visibilityState === 'visible') {
+          refreshAllData(myId);
+        }
+      }, 4000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.me) {
+        refreshAllData(state.me.id);
+      }
+    });
+
+    async function refreshAllData(myId) {
+      const { data: visibleProfiles } = await sb.rpc('get_visible_profiles');
+      state.profiles = visibleProfiles || [];
+      state.me = state.profiles.find(p => p.id === myId) || null;
+
+      const [cRes, bRes, mRes, msgRes, postRes, intRes] = await Promise.all([
+        sb.from('contacts').select('*'),
+        sb.from('blocked_users').select('*'),
+        sb.from('muted_users').select('*'),
+        sb.from('messages').select('*').order('created_at', { ascending: true }),
+        sb.from('posts').select('*').order('created_at', { ascending: false }),
+        sb.from('post_interactions').select('*').order('created_at', { ascending: true })
+      ]);
+
+      state.contacts = cRes.data || [];
+      state.blocked = bRes.data || [];
+      state.muted = mRes.data || [];
+      state.messages = msgRes.data || [];
+      state.posts = postRes.data || [];
+      state.interactions = intRes.data || [];
+
+      detectNewActivityAndNotify(myId);
+
+      if (state.activeChatUserId) {
+        await markThreadAsRead(state.activeChatUserId);
+      }
+
+      updateHeaderIdentity();
+      updateBadges();
+      renderChatList();
+      renderActiveThread();
+      renderFeed();
+      if (state.drawerUserId) renderProfileDrawer();
+      if (!document.getElementById('admin-modal').classList.contains('hidden')) renderAdminModal();
+      if (!document.getElementById('alerts-modal').classList.contains('hidden')) renderAlertsModal();
+    }
+
+    // IN-APP TOAST + NOTIFICATIONS ENGINE
+    function detectNewActivityAndNotify(myId) {
+      const currentMsgIds = new Set(state.messages.map(m => m.id));
+      const currentIntIds = new Set(state.interactions.map(i => i.id));
+
+      if (state.knownMessageIds !== null) {
+        const newIncomingDms = state.messages.filter(m =>
+          !state.knownMessageIds.has(m.id) &&
+          m.receiver_id === myId &&
+          m.sender_id !== myId &&
+          !iMutedThem(m.sender_id) &&
+          !iBlockedThem(m.sender_id)
+        );
+        if (newIncomingDms.length > 0) {
+          const latest = newIncomingDms[newIncomingDms.length - 1];
+          const sender = getProfile(latest.sender_id);
+          if (state.activeChatUserId !== sender.id) {
+            showToast(
+              '💬',
+              `New message from ${sender.display_name}`,
+              latest.content || '📷 Sent a photo',
+              () => openChatWith(sender.id, iAddedThem(sender.id) ? 'contact' : 'feed')
+            );
+          }
+        }
+      }
+
+      if (state.knownInteractionIds !== null) {
+        const myPostIds = new Set(state.posts.filter(p => p.author_id === myId).map(p => p.id));
+        const newEngagements = state.interactions.filter(i =>
+          !state.knownInteractionIds.has(i.id) &&
+          i.user_id !== myId &&
+          myPostIds.has(i.post_id) &&
+          !iBlockedThem(i.user_id)
+        );
+        if (newEngagements.length > 0) {
+          const latest = newEngagements[newEngagements.length - 1];
+          const actor = getProfile(latest.user_id);
+          const actionText = latest.type === 'like'
+            ? 'liked your Pulse'
+            : (latest.type === 'repost' ? 'reposted your Pulse' : `replied: "${latest.comment_text || ''}"`);
+          const icon = latest.type === 'like' ? '♥' : (latest.type === 'repost' ? '↻' : '💬');
+          showToast(icon, actor.display_name, actionText, () => {
+            if (window.innerWidth < 768) setMobileTab('feed');
+            else setDesktopView('split');
+          });
+        }
+      }
+
+      state.knownMessageIds = currentMsgIds;
+      state.knownInteractionIds = currentIntIds;
+    }
+
+    function showToast(icon, title, body, onClickAction = null) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      state.lastToastAction = onClickAction;
+      banner.classList.remove('hidden');
+
+      if (state.toastTimeout) clearTimeout(state.toastTimeout);
+      state.toastTimeout = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    function handleToastClick() {
+      hideToast();
+      if (typeof state.lastToastAction === 'function') state.lastToastAction();
+    }
+
+    function getAlertsSeenTimestamp() {
+      if (!state.me) return 0;
+      return Number(localStorage.getItem(`pulse_alerts_seen_${state.me.id}`) || '0');
+    }
+
+    function markAllAlertsSeen() {
+      if (!state.me) return;
+      localStorage.setItem(`pulse_alerts_seen_${state.me.id}`, String(Date.now()));
+      updateBadges();
+      renderAlertsModal();
+    }
+
+    function buildAlertsList() {
+      if (!state.me) return [];
+      const myId = state.me.id;
+      const myPostsMap = new Map(state.posts.filter(p => p.author_id === myId).map(p => [p.id, p]));
+      const items = [];
+
+      // 1. Incoming DMs
+      state.messages.forEach(m => {
+        if (m.receiver_id === myId && m.sender_id !== myId && !iBlockedThem(m.sender_id)) {
+          const sender = getProfile(m.sender_id);
+          items.push({
+            id: 'dm_' + m.id,
+            time: new Date(m.created_at).getTime(),
+            created_at: m.created_at,
+            actor: sender,
+            icon: '💬',
+            text: `sent you a message: "${m.content || '📷 Photo'}"`,
+            action: () => {
+              closeAlertsModal();
+              openChatWith(sender.id, iAddedThem(sender.id) ? 'contact' : 'feed');
+            }
+          });
+        }
+      });
+
+      // 2. Likes, Comments & Reposts on my Posts
+      state.interactions.forEach(i => {
+        if (i.user_id !== myId && myPostsMap.has(i.post_id) && !iBlockedThem(i.user_id)) {
+          const actor = getProfile(i.user_id);
+          const post = myPostsMap.get(i.post_id);
+          const snippet = (post.content || '').slice(0, 42);
+          let icon = '♥';
+          let text = `liked your Pulse "${snippet}"`;
+          if (i.type === 'repost') {
+            icon = '↻';
+            text = `reposted your Pulse "${snippet}"`;
+          } else if (i.type === 'comment') {
+            icon = '💬';
+            text = `commented "${i.comment_text || ''}" on your Pulse`;
+          }
+          items.push({
+            id: 'int_' + i.id,
+            time: new Date(i.created_at).getTime(),
+            created_at: i.created_at,
+            actor,
+            icon,
+            text,
+            action: () => {
+              closeAlertsModal();
+              if (window.innerWidth < 768) setMobileTab('feed');
+              else setDesktopView('split');
+            }
+          });
+        }
+      });
+
+      return items.sort((a, b) => b.time - a.time).slice(0, 50);
+    }
+
+    function updateBadges() {
+      if (!state.me) return;
+      const myId = state.me.id;
+
+      // Unread DMs count
+      const unreadDms = state.messages.filter(m =>
+        m.receiver_id === myId &&
+        !m.read_at &&
+        !iMutedThem(m.sender_id) &&
+        !iBlockedThem(m.sender_id)
+      ).length;
+
+      const chatHeaderBadge = document.getElementById('chats-header-unread');
+      const mobChatBadge = document.getElementById('mob-chat-badge');
+      const deskChatBadge = document.getElementById('desk-chat-badge');
+      if (unreadDms > 0) {
+        chatHeaderBadge.textContent = unreadDms;
+        chatHeaderBadge.classList.remove('hidden');
+        mobChatBadge.textContent = unreadDms;
+        mobChatBadge.classList.remove('hidden');
+        deskChatBadge.classList.remove('hidden');
+      } else {
+        chatHeaderBadge.classList.add('hidden');
+        mobChatBadge.classList.add('hidden');
+        deskChatBadge.classList.add('hidden');
+      }
+
+      // Unseen Alerts count
+      const seenAfter = getAlertsSeenTimestamp();
+      const unseenAlerts = buildAlertsList().filter(a => a.time > seenAfter).length;
+
+      ['mob-alert-badge', 'mob-top-alert-badge', 'desk-alert-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (unseenAlerts > 0) {
+          el.textContent = unseenAlerts > 9 ? '9+' : unseenAlerts;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function openAlertsModal() {
+      document.getElementById('alerts-modal').classList.remove('hidden');
+      renderAlertsModal();
+      markAllAlertsSeen();
+    }
+
+    function closeAlertsModal() {
+      document.getElementById('alerts-modal').classList.add('hidden');
+    }
+
+    function renderAlertsModal() {
+      const body = document.getElementById('alerts-list-body');
+      const alerts = buildAlertsList();
+      window._currentAlerts = alerts;
+
+      if (alerts.length === 0) {
+        body.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No notifications yet. When you get a new message, like, comment, or repost, it shows up here.</div>`;
+        return;
+      }
+
+      body.innerHTML = alerts.map((a, idx) => `
+        <button onclick="window._currentAlerts[${idx}].action()" class="w-full p-3.5 flex items-start gap-3 text-left hover:bg-slate-50 dark:hover:bg-obsidian-850/70 transition">
+          <div class="relative shrink-0">
+            <div class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-sm overflow-hidden">${renderAvatarContent(a.actor)}</div>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-obsidian-900 border border-obsidian-700 flex items-center justify-center text-[10px]">${a.icon}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs leading-snug">
+              <span class="font-semibold text-white">${escapeHtml(a.actor.display_name)}</span>
+              <span class="text-slate-300"> ${escapeHtml(a.text)}</span>
+            </p>
+            <p class="text-[10px] font-mono text-slate-400 mt-1">${formatTime(a.created_at)}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function setupRealtime(myId) {
+      if (state.realtimeReady) return;
+      state.realtimeReady = true;
+
+      sb.channel('pulsechat-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => refreshAllData(myId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => refreshAllData(myId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'post_interactions' }, () => refreshAllData(myId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'contacts' }, () => refreshAllData(myId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'blocked_users' }, () => refreshAllData(myId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'muted_users' }, () => refreshAllData(myId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => refreshAllData(myId))
+        .subscribe();
+
+      const presence = sb.channel('pulsechat-presence', { config: { presence: { key: myId } } });
+      presence
+        .on('presence', { event: 'sync' }, () => {
+          const ps = presence.presenceState();
+          state.onlineUsers = new Set(Object.keys(ps));
+          renderChatList();
+          renderActiveThread();
+        })
+        .on('broadcast', { event: 'typing' }, ({ payload }) => {
+          if (payload?.to === myId && payload?.from) {
+            state.typingUsers.set(payload.from, Date.now());
+            renderChatList();
+            renderActiveThread();
+            setTimeout(() => {
+              if (Date.now() - (state.typingUsers.get(payload.from) || 0) >= 2400) {
+                state.typingUsers.delete(payload.from);
+                renderChatList();
+                renderActiveThread();
+              }
+            }, 2500);
+          }
+        })
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            await presence.track({ online_at: new Date().toISOString() });
+          }
+        });
+
+      state.presenceChannel = presence;
+    }
+
+    function broadcastTyping() {
+      if (!state.presenceChannel || !state.me || !state.activeChatUserId) return;
+      const now = Date.now();
+      if (now - state.lastTypingSent < 1500) return;
+      state.lastTypingSent = now;
+      state.presenceChannel.send({
+        type: 'broadcast',
+        event: 'typing',
+        payload: { from: state.me.id, to: state.activeChatUserId }
+      });
+    }
+
+    function updateHeaderIdentity() {
+      if (!state.me) return;
+      document.getElementById('header-handle').innerHTML = `@${escapeHtml(state.me.handle)} ${renderVerifiedBadge(state.me.verified_tier)}`;
+      document.getElementById('rail-avatar-btn').innerHTML = renderAvatarContent(state.me);
+      document.getElementById('mob-nav-avatar').innerHTML = renderAvatarContent(state.me);
+      document.getElementById('composer-avatar').innerHTML = renderAvatarContent(state.me);
+
+      const isAdmin = Boolean(state.me.is_admin);
+      document.getElementById('rail-admin-btn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('header-admin-btn').classList.toggle('hidden', !isAdmin);
+    }
+
+    // ADMIN PANEL
+    function openAdminModal() {
+      if (!state.me?.is_admin) return;
+      document.getElementById('admin-modal').classList.remove('hidden');
+      renderAdminModal();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    async function adminSetBadge(userId, tier) {
+      const { error } = await sb.rpc('admin_set_verified_tier', {
+        target_user_id: userId,
+        new_tier: tier
+      });
+      if (error) {
+        alert('Admin action failed: ' + error.message);
+        return;
+      }
+      await refreshAllData(state.me.id);
+    }
+
+    function renderAdminModal() {
+      const body = document.getElementById('admin-modal-body');
+      const totalUsers = state.profiles.length;
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const newUsers7d = state.profiles.filter(p => new Date(p.created_at).getTime() >= sevenDaysAgo).length;
+      const verifiedGray = state.profiles.filter(p => p.verified_tier === 'gray').length;
+      const verifiedBlue = state.profiles.filter(p => p.verified_tier === 'blue').length;
+      const totalPosts = state.posts.length;
+      const totalMessages = state.messages.length;
+      const totalInteractions = state.interactions.length;
+      const onlineCount = state.onlineUsers.size;
+
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        const key = d.toISOString().slice(0, 10);
+        const label = d.toLocaleDateString([], { weekday: 'short' });
+        const count = state.profiles.filter(p => (p.created_at || '').slice(0, 10) === key).length;
+        days.push({ label, count });
+      }
+      const maxDay = Math.max(1, ...days.map(d => d.count));
+
+      const searchVal = (document.getElementById('admin-user-search')?.value || '').toLowerCase();
+      const filteredUsers = state.profiles.filter(u =>
+        !searchVal ||
+        u.display_name.toLowerCase().includes(searchVal) ||
+        u.handle.toLowerCase().includes(searchVal)
+      );
+
+      body.innerHTML = `
+        <div>
+          <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">Platform Growth & Live Telemetry</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-800">
+              <p class="text-[11px] text-slate-400">Total Users</p>
+              <p class="font-display font-bold text-2xl mt-0.5">${totalUsers}</p>
+              <p class="text-[11px] text-emerald-400 mt-0.5">+${newUsers7d} this week</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-800">
+              <p class="text-[11px] text-slate-400">Online Now</p>
+              <p class="font-display font-bold text-2xl text-emerald-400 mt-0.5">${onlineCount}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Live presence</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-800">
+              <p class="text-[11px] text-slate-400">Pulses & Replies</p>
+              <p class="font-display font-bold text-2xl mt-0.5">${totalPosts}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${totalInteractions} engagements</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-800">
+              <p class="text-[11px] text-slate-400">Messages Sent</p>
+              <p class="font-display font-bold text-2xl mt-0.5">${totalMessages}</p>
+              <p class="text-[11px] text-sky-400 mt-0.5">${verifiedGray} gray • ${verifiedBlue} blue</p>
+            </div>
+          </div>
+
+          <div class="mt-3 p-4 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold">7-Day User Signups</span>
+              <span class="text-[11px] font-mono text-slate-400">Last 7 days</span>
+            </div>
+            <div class="grid grid-cols-7 gap-2 items-end h-20 pt-2">
+              ${days.map(d => `
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <span class="text-[10px] font-mono text-slate-400">${d.count}</span>
+                  <div class="w-full rounded-t-md bg-emerald-500/80" style="height: ${Math.max(10, Math.round((d.count / maxDay) * 100))}%"></div>
+                  <span class="text-[10px] text-slate-400">${d.label}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400">Manage Verification Badges</h4>
+            <input id="admin-user-search" value="${escapeHtml(searchVal)}" oninput="renderAdminModal()" type="text" placeholder="Filter users..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none" />
+          </div>
+          <div class="divide-y divide-slate-200 dark:divide-obsidian-800 border border-slate-200 dark:border-obsidian-800 rounded-2xl overflow-hidden">
+            ${filteredUsers.map(u => `
+              <div class="p-3 flex items-center justify-between gap-2 bg-white dark:bg-obsidian-900">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-full bg-obsidian-800 flex items-center justify-center text-sm overflow-hidden shrink-0">${renderAvatarContent(u)}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold truncate flex items-center gap-1">
+                      <span class="truncate">${escapeHtml(u.display_name)}</span>
+                      ${renderVerifiedBadge(u.verified_tier)}
+                    </p>
+                    <p class="text-xs text-slate-400 truncate">@${escapeHtml(u.handle)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="adminSetBadge('${u.id}', 'none')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium ${u.verified_tier === 'none' ? 'bg-slate-600 text-white' : 'bg-obsidian-850 text-slate-400 hover:text-white'}">
+                    None
+                  </button>
+                  <button onclick="adminSetBadge('${u.id}', 'blue')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${u.verified_tier === 'blue' ? 'bg-sky-500 text-white' : 'bg-sky-500/15 text-sky-400 hover:bg-sky-500/25'}">
+                    Blue
+                  </button>
+                  <button onclick="adminSetBadge('${u.id}', 'gray')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${u.verified_tier === 'gray' ? 'bg-slate-400 text-slate-950' : 'bg-slate-400/15 text-slate-300 hover:bg-slate-400/25'}">
+                    Gray
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // IMAGE UPLOAD HELPER
+    async function uploadMediaFile(file) {
+      if (!file || !state.me) return null;
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+      const path = `${state.me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error } = await sb.storage.from('media').upload(path, file, { upsert: false });
+      if (error) {
+        alert('Photo upload failed: ' + error.message);
+        return null;
+      }
+      const { data } = sb.storage.from('media').getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
+
+    function handlePostImageSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.pendingPostFile = file;
+      document.getElementById('post-image-preview').src = URL.createObjectURL(file);
+      document.getElementById('post-image-preview-wrap').classList.remove('hidden');
+    }
+
+    function clearPostImage() {
+      state.pendingPostFile = null;
+      document.getElementById('post-image-input').value = '';
+      document.getElementById('post-image-preview-wrap').classList.add('hidden');
+    }
+
+    function handleDmImageSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.pendingDmFile = file;
+      document.getElementById('dm-image-preview').src = URL.createObjectURL(file);
+      document.getElementById('dm-image-preview-wrap').classList.remove('hidden');
+    }
+
+    function clearDmImage() {
+      state.pendingDmFile = null;
+      document.getElementById('dm-image-input').value = '';
+      document.getElementById('dm-image-preview-wrap').classList.add('hidden');
+    }
+
+    // EDIT PROFILE & CUSTOM PROFILE PHOTO
+    function openEditProfileModal() {
+      if (!state.me) return;
+      state.pendingAvatarFile = null;
+      state.clearCustomAvatar = false;
+      const currentVal = (state.me.avatar || '').trim();
+      const hasCustomPhoto = currentVal.startsWith('http://') || currentVal.startsWith('https://');
+
+      document.getElementById('edit-name').value = state.me.display_name || '';
+      document.getElementById('edit-gender').value = state.me.gender || 'Prefer not to say';
+      document.getElementById('edit-avatar').value = hasCustomPhoto ? getUniqueEmojiForUser(state.me.id) : (currentVal || '😎');
+      document.getElementById('edit-phone').value = state.me.phone_number || '';
+      document.getElementById('edit-about').value = state.me.about || '';
+      document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(state.me);
+      document.getElementById('remove-photo-btn').classList.toggle('hidden', !hasCustomPhoto);
+      document.getElementById('edit-profile-msg').classList.add('hidden');
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('edit-profile-modal').classList.add('hidden');
+    }
+
+    function handleProfilePhotoSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.pendingAvatarFile = file;
+      state.clearCustomAvatar = false;
+      const url = URL.createObjectURL(file);
+      document.getElementById('edit-avatar-preview').innerHTML = `<img src="${url}" class="w-full h-full object-cover rounded-full" />`;
+      document.getElementById('remove-photo-btn').classList.remove('hidden');
+    }
+
+    function clearProfilePhoto() {
+      state.pendingAvatarFile = null;
+      state.clearCustomAvatar = true;
+      document.getElementById('edit-avatar-file').value = '';
+      const emoji = document.getElementById('edit-avatar').value.trim() || getRandomEmojiDp();
+      document.getElementById('edit-avatar-preview').textContent = emoji;
+      document.getElementById('remove-photo-btn').classList.add('hidden');
+    }
+
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      if (!state.me) return;
+      const msgEl = document.getElementById('edit-profile-msg');
+      const saveBtn = document.getElementById('save-profile-btn');
+      saveBtn.disabled = true;
+      msgEl.classList.remove('hidden');
+      msgEl.className = 'text-xs text-slate-400';
+      msgEl.textContent = 'Saving profile...';
+
+      let finalAvatar = state.me.avatar;
+      if (state.pendingAvatarFile) {
+        const uploadedUrl = await uploadMediaFile(state.pendingAvatarFile);
+        if (uploadedUrl) finalAvatar = uploadedUrl;
+      } else if (state.clearCustomAvatar || !(state.me.avatar || '').startsWith('http')) {
+        finalAvatar = document.getElementById('edit-avatar').value.trim() || getRandomEmojiDp();
+      }
+
+      const { error } = await sb
+        .from('profiles')
+        .update({
+          display_name: document.getElementById('edit-name').value.trim(),
+          gender: document.getElementById('edit-gender').value,
+          avatar: finalAvatar,
+          phone_number: document.getElementById('edit-phone').value.trim(),
+          about: document.getElementById('edit-about').value.trim()
+        })
+        .eq('id', state.me.id);
+
+      saveBtn.disabled = false;
+      if (error) {
+        msgEl.className = 'text-xs text-rose-400';
+        msgEl.textContent = error.message;
+        return;
+      }
+
+      msgEl.className = 'text-xs text-emerald-400';
+      msgEl.textContent = 'Profile saved!';
+      await refreshAllData(state.me.id);
+      setTimeout(closeEditProfileModal, 500);
+    }
+
+    // CONTACTS, BLOCKING, MUTING & PRIVACY
+    function getProfile(userId) {
+      return state.profiles.find(p => p.id === userId) || {
+        id: userId,
+        display_name: 'Member',
+        handle: 'member',
+        avatar: getUniqueEmojiForUser(userId),
+        about: '',
+        gender: 'Prefer not to say',
+        verified_tier: 'none',
+        is_admin: false,
+        phone_number: null
+      };
+    }
+
+    function iAddedThem(otherId) {
+      return Boolean(state.me && state.contacts.some(c => c.user_id === state.me.id && c.contact_id === otherId));
+    }
+
+    function theyAddedMe(otherId) {
+      return Boolean(state.me && state.contacts.some(c => c.user_id === otherId && c.contact_id === state.me.id));
+    }
+
+    function isMutualContact(otherId) {
+      return iAddedThem(otherId) && theyAddedMe(otherId);
+    }
+
+    function iBlockedThem(otherId) {
+      return Boolean(state.me && state.blocked.some(b => b.blocker_id === state.me.id && b.blocked_id === otherId));
+    }
+
+    function theyBlockedMe(otherId) {
+      return Boolean(state.me && state.blocked.some(b => b.blocker_id === otherId && b.blocked_id === state.me.id));
+    }
+
+    function iMutedThem(otherId) {
+      return Boolean(state.me && state.muted.some(m => m.muter_id === state.me.id && m.muted_id === otherId));
+    }
+
+    async function toggleBlockUser(otherId) {
+      if (!state.me || !otherId || otherId === state.me.id) return;
+      if (iBlockedThem(otherId)) {
+        await sb.from('blocked_users').delete().eq('blocker_id', state.me.id).eq('blocked_id', otherId);
+      } else {
+        await sb.from('blocked_users').insert({ blocker_id: state.me.id, blocked_id: otherId });
+      }
+      await refreshAllData(state.me.id);
+    }
+
+    async function toggleMuteUser(otherId) {
+      if (!state.me || !otherId || otherId === state.me.id) return;
+      if (iMutedThem(otherId)) {
+        await sb.from('muted_users').delete().eq('muter_id', state.me.id).eq('muted_id', otherId);
+      } else {
+        await sb.from('muted_users').insert({ muter_id: state.me.id, muted_id: otherId });
+      }
+      await refreshAllData(state.me.id);
+    }
+
+    function getFeedSentCountTo(otherId) {
+      if (!state.me) return 0;
+      return state.messages.filter(m =>
+        m.sender_id === state.me.id &&
+        m.receiver_id === otherId &&
+        m.from_feed === true
+      ).length;
+    }
+
+    async function addContactById(otherId) {
+      if (!state.me || !otherId || otherId === state.me.id || iAddedThem(otherId)) return;
+      const { error } = await sb.from('contacts').insert({ user_id: state.me.id, contact_id: otherId });
+      if (error) {
+        alert('Could not add contact: ' + error.message);
+        return;
+      }
+      state.chatSource = 'contact';
+      await refreshAllData(state.me.id);
+    }
+
+    function openAddContactModal() {
+      document.getElementById('contact-lookup-input').value = '';
+      document.getElementById('add-contact-modal').classList.remove('hidden');
+      document.getElementById('contact-lookup-msg').classList.add('hidden');
+    }
+
+    function closeAddContactModal() {
+      document.getElementById('add-contact-modal').classList.add('hidden');
+    }
+
+    async function handleAddContactByQuery(e) {
+      e.preventDefault();
+      const raw = document.getElementById('contact-lookup-input').value.trim();
+      const msgEl = document.getElementById('contact-lookup-msg');
+      msgEl.classList.remove('hidden');
+
+      const { data, error } = await sb.rpc('find_user_for_contact', { lookup_query: raw });
+      if (error || !data || data.length === 0) {
+        msgEl.className = 'text-xs text-rose-400';
+        msgEl.textContent = 'No user found with that handle or phone number.';
+        return;
+      }
+
+      const match = data[0];
+      await addContactById(match.id);
+      msgEl.className = 'text-xs text-emerald-400';
+      msgEl.textContent = `Added ${match.display_name} (@${match.handle})!`;
+      setTimeout(() => {
+        closeAddContactModal();
+        openChatWith(match.id, 'contact');
+      }, 500);
+    }
+
+    // READ RECEIPTS & DELETE MESSAGE
+    async function markThreadAsRead(otherId) {
+      if (!state.me || !otherId) return;
+      const unreadIds = state.messages
+        .filter(m => m.sender_id === otherId && m.receiver_id === state.me.id && !m.read_at)
+        .map(m => m.id);
+      if (unreadIds.length === 0) return;
+
+      const nowIso = new Date().toISOString();
+      await sb.from('messages').update({ read_at: nowIso }).in('id', unreadIds);
+      state.messages.forEach(m => {
+        if (unreadIds.includes(m.id)) m.read_at = nowIso;
+      });
+      updateBadges();
+    }
+
+    async function deleteMessage(msgId) {
+      if (!state.me) return;
+      const { error } = await sb.from('messages').delete().eq('id', msgId).eq('sender_id', state.me.id);
+      if (error) alert(error.message);
+      else await refreshAllData(state.me.id);
+    }
+
+    // CHATS (SORTED WITH NEWEST DM ALWAYS AT THE TOP)
+    function setChatFilter(filter) {
+      state.chatFilter = filter;
+      ['all', 'contacts', 'feed_chats'].forEach(f => {
+        const el = document.getElementById('filter-' + f);
+        el.className = f === filter
+          ? 'px-3 py-1 rounded-full bg-emerald-500 text-white'
+          : 'px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400';
+      });
+      renderChatList();
+    }
+
+    function renderChatList() {
+      const container = document.getElementById('chat-list-container');
+      if (!state.me) return;
+      const q = document.getElementById('chat-search').value.trim().toLowerCase();
+
+      const relevantIds = new Set();
+      state.contacts.forEach(c => {
+        if (c.user_id === state.me.id) relevantIds.add(c.contact_id);
+        if (c.contact_id === state.me.id) relevantIds.add(c.user_id);
+      });
+      state.messages.forEach(m => {
+        if (m.sender_id === state.me.id) relevantIds.add(m.receiver_id);
+        if (m.receiver_id === state.me.id) relevantIds.add(m.sender_id);
+      });
+
+      let users = Array.from(relevantIds)
+        .map(id => getProfile(id))
+        .filter(u => u.id !== state.me.id);
+
+      if (q) {
+        users = users.filter(u =>
+          u.display_name.toLowerCase().includes(q) ||
+          u.handle.toLowerCase().includes(q)
+        );
+      }
+
+      if (state.chatFilter === 'contacts') {
+        users = users.filter(u => iAddedThem(u.id) || theyAddedMe(u.id));
+      } else if (state.chatFilter === 'feed_chats') {
+        users = users.filter(u => !iAddedThem(u.id) && state.messages.some(m =>
+          ((m.sender_id === state.me.id && m.receiver_id === u.id) || (m.sender_id === u.id && m.receiver_id === state.me.id)) &&
+          m.from_feed
+        ));
+      }
+
+      // Sort newest DM conversation at the top
+      const enriched = users.map(u => {
+        const threadMsgs = state.messages.filter(m =>
+          (m.sender_id === state.me.id && m.receiver_id === u.id) ||
+          (m.sender_id === u.id && m.receiver_id === state.me.id)
+        );
+        const lastMsg = threadMsgs[threadMsgs.length - 1] || null;
+        const latestTime = lastMsg ? new Date(lastMsg.created_at).getTime() : 0;
+        return { u, threadMsgs, lastMsg, latestTime };
+      }).sort((a, b) => b.latestTime - a.latestTime);
+
+      if (enriched.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No chats yet. Tap <b>+ Contact</b> to add a friend by phone/handle, or message someone from the <b>Public Pulse</b> feed.</div>`;
+        return;
+      }
+
+      container.innerHTML = enriched.map(({ u, threadMsgs, lastMsg }) => {
+        const unreadCount = threadMsgs.filter(m => m.sender_id === u.id && m.receiver_id === state.me.id && !m.read_at).length;
+        const added = iAddedThem(u.id);
+        const blocked = iBlockedThem(u.id);
+        const muted = iMutedThem(u.id);
+        const online = state.onlineUsers.has(u.id);
+        const typing = state.typingUsers.has(u.id);
+        const active = state.activeChatUserId === u.id;
+        const src = added ? 'contact' : 'feed';
+
+        const previewText = typing
+          ? '<span class="text-emerald-400 font-medium">typing...</span>'
+          : (lastMsg
+              ? escapeHtml(lastMsg.content || (lastMsg.media_url ? '📷 Photo' : ''))
+              : '@' + escapeHtml(u.handle));
+
+        return `
+          <button onclick="openChatWith('${u.id}', '${src}')" class="w-full px-4 py-3 flex items-center gap-3 text-left transition ${active ? 'bg-emerald-500/10' : (unreadCount > 0 ? 'bg-emerald-500/[0.04] hover:bg-obsidian-850/70' : 'hover:bg-slate-50 dark:hover:bg-obsidian-850/70')}">
+            <div class="relative shrink-0">
+              <div class="w-11 h-11 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-lg overflow-hidden">${renderAvatarContent(u)}</div>
+              ${online ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-obsidian-900"></span>' : ''}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-semibold text-sm truncate flex items-center gap-1">
+                  <span class="truncate">${escapeHtml(u.display_name)}</span>
+                  ${renderVerifiedBadge(u.verified_tier)}
+                  ${muted ? '<span class="text-[10px] text-slate-500">🔇</span>' : ''}
+                </span>
+                <span class="text-[10px] font-mono ${unreadCount > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'} shrink-0">${lastMsg ? formatTime(lastMsg.created_at) : ''}</span>
+              </div>
+              <div class="flex items-center justify-between gap-1.5 mt-0.5">
+                <p class="text-xs ${unreadCount > 0 ? 'text-slate-100 font-medium' : 'text-slate-500 dark:text-slate-400'} truncate">${previewText}</p>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${unreadCount > 0 && !muted
+                    ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">${unreadCount}</span>`
+                    : ''}
+                  ${blocked
+                    ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400">Blocked</span>'
+                    : (!added ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">2-Msg</span>' : '')}
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function openChatWith(userId, source = 'contact') {
+      state.activeChatUserId = userId;
+      state.chatSource = source;
+      await markThreadAsRead(userId);
+      renderChatList();
+      renderActiveThread();
+      scrollThreadToBottom();
+
+      if (window.innerWidth < 768) {
+        document.getElementById('col-chat-list').classList.add('hidden');
+        document.getElementById('col-feed').classList.add('hidden');
+        document.getElementById('col-chat-thread').classList.remove('hidden');
+        document.getElementById('col-chat-thread').classList.add('flex');
+        document.getElementById('mobile-bottom-nav').classList.add('hidden');
+      }
+    }
+
+    function closeMobileThread() {
+      state.activeChatUserId = null;
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+      setMobileTab('chats');
+    }
+
+    function scrollThreadToBottom() {
+      const msgContainer = document.getElementById('messages-container');
+      if (msgContainer) {
+        setTimeout(() => {
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+        }, 60);
+      }
+    }
+
+    function renderActiveThread() {
+      const emptyEl = document.getElementById('thread-empty');
+      const activeEl = document.getElementById('thread-active');
+
+      if (!state.activeChatUserId || !state.me) {
+        emptyEl.classList.remove('hidden');
+        activeEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      activeEl.classList.remove('hidden');
+
+      const other = getProfile(state.activeChatUserId);
+      const mutual = isMutualContact(other.id);
+      const iAdded = iAddedThem(other.id);
+      const blockedByMe = iBlockedThem(other.id);
+      const blockedByThem = theyBlockedMe(other.id);
+      const mutedByMe = iMutedThem(other.id);
+      const online = state.onlineUsers.has(other.id);
+      const typing = state.typingUsers.has(other.id);
+      const isFeedLimited = !iAdded && state.chatSource === 'feed';
+      const feedSentCount = getFeedSentCountTo(other.id);
+
+      document.getElementById('thread-avatar').innerHTML = renderAvatarContent(other);
+      document.getElementById('thread-online-dot').classList.toggle('hidden', !online);
+      document.getElementById('thread-name').textContent = other.display_name;
+      document.getElementById('thread-verified').innerHTML = renderVerifiedBadge(other.verified_tier);
+
+      const statusPart = typing ? 'typing...' : (online ? 'Online' : '@' + other.handle);
+      const phonePart = mutual && other.phone_number ? ' • ' + other.phone_number : '';
+      document.getElementById('thread-sub').textContent = statusPart + phonePart;
+
+      const badge = document.getElementById('thread-badge');
+      if (blockedByMe) {
+        badge.textContent = 'Blocked';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-rose-500/15 text-rose-400';
+      } else if (iAdded) {
+        badge.textContent = mutual ? 'Mutual' : 'Contact';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400';
+      } else {
+        badge.textContent = 'From Feed';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-400';
+      }
+
+      document.getElementById('thread-add-btn').classList.toggle('hidden', iAdded || blockedByMe);
+      document.getElementById('thread-mute-btn').textContent = mutedByMe ? 'Unmute' : 'Mute';
+      document.getElementById('thread-block-btn').textContent = blockedByMe ? 'Unblock' : 'Block';
+
+      const banner = document.getElementById('thread-limit-banner');
+      const bannerText = document.getElementById('thread-limit-text');
+      const input = document.getElementById('message-input');
+      const sendBtn = document.getElementById('message-send-btn');
+
+      if (blockedByMe) {
+        banner.classList.remove('hidden');
+        bannerText.textContent = `You blocked ${other.display_name}. Unblock to send or receive messages.`;
+        input.disabled = true;
+        sendBtn.disabled = true;
+        input.placeholder = 'User is blocked...';
+      } else if (blockedByThem) {
+        banner.classList.remove('hidden');
+        bannerText.textContent = `You cannot send messages to ${other.display_name}.`;
+        input.disabled = true;
+        sendBtn.disabled = true;
+        input.placeholder = 'Messaging unavailable...';
+      } else if (isFeedLimited) {
+        banner.classList.remove('hidden');
+        const remaining = Math.max(0, 2 - feedSentCount);
+        if (remaining > 0) {
+          bannerText.textContent = `Live Feed chat: ${remaining} message${remaining === 1 ? '' : 's'} left. Add as contact for unlimited messages.`;
+          input.disabled = false;
+          sendBtn.disabled = false;
+          input.placeholder = `Message (${remaining} left)...`;
+        } else {
+          bannerText.textContent = `2-message limit reached. Tap "+ Contact" to keep chatting.`;
+          input.disabled = true;
+          sendBtn.disabled = true;
+          input.placeholder = 'Add Contact to continue...';
+        }
+      } else {
+        banner.classList.add('hidden');
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.placeholder = 'Type a message...';
+      }
+
+      const msgs = state.messages.filter(m =>
+        (m.sender_id === state.me.id && m.receiver_id === other.id) ||
+        (m.sender_id === other.id && m.receiver_id === state.me.id)
+      );
+
+      const msgContainer = document.getElementById('messages-container');
+      const wasAtBottom = msgContainer.scrollHeight - msgContainer.scrollTop - msgContainer.clientHeight < 100;
+
+      msgContainer.innerHTML = msgs.map(m => {
+        const mine = m.sender_id === state.me.id;
+        const receipt = mine ? (m.read_at ? '✓✓' : '✓') : '';
+        return `
+          <div class="group flex ${mine ? 'justify-end' : 'justify-start'} items-end gap-1.5">
+            ${mine ? `
+              <button onclick="deleteMessage('${m.id}')" title="Delete message" class="opacity-0 group-hover:opacity-100 text-[11px] text-slate-400 hover:text-rose-400 transition px-1">
+                🗑
+              </button>
+            ` : ''}
+            <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-sm shadow-xs ${
+              mine
+                ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-br-sm'
+                : 'bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 rounded-bl-sm'
+            }">
+              ${m.media_url ? `<img src="${escapeHtml(m.media_url)}" class="max-h-56 rounded-xl mb-1.5 object-cover" />` : ''}
+              ${m.content ? `<p class="leading-relaxed break-words">${escapeHtml(m.content)}</p>` : ''}
+              <p class="text-[10px] font-mono mt-1 text-right ${mine ? 'text-emerald-100' : 'text-slate-400'}">
+                ${formatTime(m.created_at)} ${receipt}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (wasAtBottom) {
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
+    }
+
+    async function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('message-input');
+      const content = input.value.trim();
+      const file = state.pendingDmFile;
+      if ((!content && !file) || !state.me || !state.activeChatUserId) return;
+
+      const fromFeed = !iAddedThem(state.activeChatUserId) && state.chatSource === 'feed';
+      input.value = '';
+      clearDmImage();
+
+      let mediaUrl = null;
+      if (file) {
+        mediaUrl = await uploadMediaFile(file);
+        if (!mediaUrl && !content) return;
+      }
+
+      const { error } = await sb.from('messages').insert({
+        sender_id: state.me.id,
+        receiver_id: state.activeChatUserId,
+        content,
+        media_url: mediaUrl,
+        from_feed: fromFeed
+      });
+
+      if (error) {
+        alert('Message blocked: ' + error.message);
+      } else {
+        await refreshAllData(state.me.id);
+        scrollThreadToBottom();
+      }
+    }
+
+    // FEED, HASHTAGS & DELETE OWN POST
+    document.getElementById('post-input').addEventListener('input', function () {
+      document.getElementById('post-char-count').textContent = `${this.value.length} / 280`;
+    });
+
+    function filterByHashtag(tag) {
+      const searchEl = document.getElementById('feed-search');
+      searchEl.value = tag;
+      renderFeed();
+    }
+
+    function clearFeedFilter() {
+      document.getElementById('feed-search').value = '';
+      renderFeed();
+    }
+
+    function formatPostTextWithHashtags(raw) {
+      const escaped = escapeHtml(raw);
+      return escaped.replace(/(#[a-zA-Z0-9_]+)/g, `<button type="button" onclick="filterByHashtag('$1')" class="text-emerald-400 hover:underline font-medium">$1</button>`);
+    }
+
+    async function handleCreatePost(e) {
+      e.preventDefault();
+      const input = document.getElementById('post-input');
+      const content = input.value.trim();
+      const file = state.pendingPostFile;
+      if ((!content && !file) || !state.me) return;
+
+      const btn = document.getElementById('post-submit-btn');
+      btn.disabled = true;
+
+      let mediaUrl = null;
+      if (file) {
+        mediaUrl = await uploadMediaFile(file);
+        if (!mediaUrl && !content) {
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      const { error } = await sb.from('posts').insert({
+        author_id: state.me.id,
+        content,
+        media_url: mediaUrl
+      });
+
+      btn.disabled = false;
+      if (error) {
+        alert('Failed to post: ' + error.message);
+        return;
+      }
+
+      input.value = '';
+      clearPostImage();
+      document.getElementById('post-char-count').textContent = '0 / 280';
+      await refreshAllData(state.me.id);
+    }
+
+    async function deletePost(postId) {
+      if (!state.me) return;
+      const ok = confirm('Delete this Pulse?');
+      if (!ok) return;
+      const { error } = await sb.from('posts').delete().eq('id', postId);
+      if (error) alert(error.message);
+      else await refreshAllData(state.me.id);
+    }
+
+    async function toggleInteraction(postId, type) {
+      if (!state.me) return;
+      const existing = state.interactions.find(
+        i => i.post_id === postId && i.user_id === state.me.id && i.type === type
+      );
+      const { error } = existing
+        ? await sb.from('post_interactions').delete().eq('id', existing.id)
+        : await sb.from('post_interactions').insert({ post_id: postId, user_id: state.me.id, type });
+
+      if (error) {
+        alert('Action failed: ' + error.message);
+        return;
+      }
+      await refreshAllData(state.me.id);
+    }
+
+    async function handleAddComment(e, postId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const commentText = input.value.trim();
+      if (!commentText || !state.me) return;
+
+      const { error } = await sb.from('post_interactions').insert({
+        post_id: postId,
+        user_id: state.me.id,
+        type: 'comment',
+        comment_text: commentText
+      });
+
+      if (error) {
+        alert('Reply failed: ' + error.message);
+        return;
+      }
+      input.value = '';
+      await refreshAllData(state.me.id);
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      const q = (document.getElementById('feed-search')?.value || '').trim().toLowerCase();
+      const badgeEl = document.getElementById('feed-filter-badge');
+
+      if (q) {
+        badgeEl.textContent = `Filter: ${q} ✕`;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      let visiblePosts = state.posts.filter(p => !iBlockedThem(p.author_id));
+      if (q) {
+        visiblePosts = visiblePosts.filter(p => {
+          const author = getProfile(p.author_id);
+          return (
+            (p.content || '').toLowerCase().includes(q) ||
+            author.display_name.toLowerCase().includes(q) ||
+            author.handle.toLowerCase().includes(q)
+          );
+        });
+      }
+
+      if (visiblePosts.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No matching pulses found.</div>`;
+        return;
+      }
+      container.innerHTML = visiblePosts.map(post => renderPostCard(post)).join('');
+    }
+
+    function renderPostCard(post, repostLabel = '') {
+      const author = getProfile(post.author_id);
+      const postInters = state.interactions.filter(i => i.post_id === post.id);
+      const likes = postInters.filter(i => i.type === 'like');
+      const reposts = postInters.filter(i => i.type === 'repost');
+      const comments = postInters.filter(i => i.type === 'comment');
+
+      const likedByMe = state.me && likes.some(l => l.user_id === state.me.id);
+      const repostedByMe = state.me && reposts.some(r => r.user_id === state.me.id);
+      const isMe = state.me && author.id === state.me.id;
+      const canDelete = isMe || Boolean(state.me?.is_admin);
+      const msgSource = iAddedThem(author.id) ? 'contact' : 'feed';
+
+      return `
+        <article class="p-4 hover:bg-slate-50/60 dark:hover:bg-obsidian-850/40 transition">
+          ${repostLabel ? `<div class="text-[11px] font-medium text-emerald-400 mb-1.5 flex items-center gap-1">↻ ${escapeHtml(repostLabel)}</div>` : ''}
+          <div class="flex gap-3">
+            <button onclick="openProfileDrawer('${author.id}')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center text-base overflow-hidden shrink-0">
+              ${renderAvatarContent(author)}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <button onclick="openProfileDrawer('${author.id}')" class="text-left truncate flex items-center gap-1">
+                  <span class="font-semibold text-sm hover:underline truncate">${escapeHtml(author.display_name)}</span>
+                  ${renderVerifiedBadge(author.verified_tier)}
+                  <span class="text-xs text-slate-400 ml-0.5 truncate">@${escapeHtml(author.handle)}</span>
+                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11px] font-mono text-slate-400">${formatTime(post.created_at)}</span>
+                  ${canDelete ? `<button onclick="deletePost('${post.id}')" title="Delete Pulse" class="text-xs text-slate-500 hover:text-rose-400">🗑</button>` : ''}
+                </div>
+              </div>
+
+              ${post.content ? `<p class="text-sm mt-1.5 leading-relaxed whitespace-pre-wrap break-words">${formatPostTextWithHashtags(post.content)}</p>` : ''}
+              ${post.media_url ? `<img src="${escapeHtml(post.media_url)}" class="mt-2 max-h-64 w-full object-cover rounded-2xl border border-slate-200 dark:border-obsidian-800" />` : ''}
+
+              <div class="flex items-center justify-between mt-3 pt-1 text-xs text-slate-400">
+                <button onclick="toggleInteraction('${post.id}', 'like')" class="flex items-center gap-1 hover:text-rose-400 transition ${likedByMe ? 'text-rose-400 font-semibold' : ''}">
+                  <span>${likedByMe ? '♥' : '♡'}</span>
+                  <span>${likes.length}</span>
+                </button>
+                <button onclick="toggleInteraction('${post.id}', 'repost')" class="flex items-center gap-1 hover:text-emerald-400 transition ${repostedByMe ? 'text-emerald-400 font-semibold' : ''}">
+                  <span>↻</span>
+                  <span>${reposts.length}</span>
+                </button>
+                <span class="flex items-center gap-1">
+                  <span>💬</span>
+                  <span>${comments.length}</span>
+                </span>
+                ${!isMe ? `
+                  <button onclick="openChatWith('${author.id}', '${msgSource}')" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 font-medium transition">
+                    Message
+                  </button>
+                ` : '<span></span>'}
+              </div>
+
+              ${comments.length > 0 ? `
+                <div class="mt-2.5 pl-3 border-l-2 border-slate-200 dark:border-obsidian-700 space-y-1.5">
+                  ${comments.map(c => {
+                    const cUser = getProfile(c.user_id);
+                    return `<div class="text-xs"><span class="font-semibold inline-flex items-center gap-1">${escapeHtml(cUser.display_name)} ${renderVerifiedBadge(cUser.verified_tier)}:</span> <span class="text-slate-600 dark:text-slate-300">${escapeHtml(c.comment_text)}</span></div>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              <form onsubmit="handleAddComment(event, '${post.id}')" class="mt-2.5 flex gap-1.5">
+                <input type="text" placeholder="Reply..." class="flex-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none" />
+                <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-obsidian-800 text-[11px] font-medium hover:text-emerald-400">Reply</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // PROFILE DRAWER
+    function openProfileDrawer(userId) {
+      if (!userId) return;
+      state.drawerUserId = userId;
+      state.drawerTab = 'posts';
+      document.getElementById('profile-drawer').classList.remove('hidden');
+      renderProfileDrawer();
+    }
+
+    function closeProfileDrawer() {
+      state.drawerUserId = null;
+      document.getElementById('profile-drawer').classList.add('hidden');
+    }
+
+    function setDrawerTab(tab) {
+      state.drawerTab = tab;
+      renderProfileDrawer();
+    }
+
+    function renderProfileDrawer() {
+      const body = document.getElementById('profile-drawer-body');
+      const user = getProfile(state.drawerUserId);
+      const isMe = state.me && user.id === state.me.id;
+      const mutual = isMutualContact(user.id);
+      const iAdded = iAddedThem(user.id);
+      const blockedByMe = iBlockedThem(user.id);
+      const mutedByMe = iMutedThem(user.id);
+
+      const ownPosts = state.posts
+        .filter(p => p.author_id === user.id)
+        .map(p => ({ post: p, sortTime: new Date(p.created_at).getTime(), repostLabel: '' }));
+
+      const userReposts = state.interactions
+        .filter(i => i.user_id === user.id && i.type === 'repost')
+        .map(r => {
+          const orig = state.posts.find(p => p.id === r.post_id);
+          if (!orig) return null;
+          return {
+            post: orig,
+            sortTime: new Date(r.created_at).getTime(),
+            repostLabel: isMe ? 'You reposted' : `${user.display_name} reposted`
+          };
+        })
+        .filter(Boolean);
+
+      const combinedTimeline = [...ownPosts, ...userReposts].sort((a, b) => b.sortTime - a.sortTime);
+      const userComments = state.interactions.filter(i => i.user_id === user.id && i.type === 'comment');
+
+      body.innerHTML = `
+        <div class="p-6 text-center border-b border-slate-200 dark:border-obsidian-800">
+          <div class="w-20 h-20 mx-auto rounded-full bg-obsidian-800 border-2 border-emerald-500/40 flex items-center justify-center text-4xl overflow-hidden mb-3">
+            ${renderAvatarContent(user)}
+          </div>
+          <h4 class="font-display font-bold text-xl flex items-center justify-center gap-1.5">
+            <span>${escapeHtml(user.display_name)}</span>
+            ${renderVerifiedBadge(user.verified_tier)}
+          </h4>
+          <p class="text-xs text-slate-400 mt-0.5">@${escapeHtml(user.handle)} • ${escapeHtml(user.gender || 'Prefer not to say')}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-300 mt-3 max-w-xs mx-auto">${escapeHtml(user.about || 'Hey there! I am using PulseChat.')}</p>
+
+          <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-xs font-mono">
+            <span>📞</span>
+            <span>${(isMe || mutual) && user.phone_number ? escapeHtml(user.phone_number) : 'Phone hidden unless mutual contact'}</span>
+          </div>
+
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            ${isMe ? `
+              <button onclick="closeProfileDrawer(); openEditProfileModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
+                Edit Profile & Photo
+              </button>
+              ${state.me?.is_admin ? `
+                <button onclick="closeProfileDrawer(); openAdminModal()" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 text-xs font-semibold">
+                  Admin Panel
+                </button>
+              ` : ''}
+              <button onclick="handleLogout()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-300 text-xs font-semibold">
+                Log Out
+              </button>
+              <button onclick="handleDeleteAccount()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
+                Delete Account
+              </button>
+            ` : `
+              <button onclick="closeProfileDrawer(); openChatWith('${user.id}', '${iAdded ? 'contact' : 'feed'}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
+                Message
+              </button>
+              ${!iAdded && !blockedByMe ? `
+                <button onclick="addContactById('${user.id}')" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-400 text-xs font-semibold">
+                  + Add Contact
+                </button>
+              ` : (!blockedByMe ? `
+                <span class="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 text-xs font-semibold">
+                  ${mutual ? '✓ Mutual Contact' : '✓ Contact Added'}
+                </span>
+              ` : '')}
+              <button onclick="toggleMuteUser('${user.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-300 text-xs font-semibold">
+                ${mutedByMe ? 'Unmute' : 'Mute'}
+              </button>
+              <button onclick="toggleBlockUser('${user.id}')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
+                ${blockedByMe ? 'Unblock' : 'Block'}
+              </button>
+            `}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 border-b border-slate-200 dark:border-obsidian-800 text-xs font-semibold">
+          <button onclick="setDrawerTab('posts')" class="py-3 ${state.drawerTab === 'posts' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400'}">
+            Posts & Reposts (${combinedTimeline.length})
+          </button>
+          <button onclick="setDrawerTab('comments')" class="py-3 ${state.drawerTab === 'comments' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400'}">
+            Comments (${userComments.length})
+          </button>
+        </div>
+
+        <div class="divide-y divide-slate-200 dark:divide-obsidian-800">
+          ${state.drawerTab === 'posts'
+            ? (combinedTimeline.length > 0
+                ? combinedTimeline.map(item => renderPostCard(item.post, item.repostLabel)).join('')
+                : '<p class="p-6 text-center text-xs text-slate-400">No posts or reposts yet.</p>')
+            : (userComments.length > 0
+                ? userComments.map(c => `<div class="p-4 text-xs"><p class="text-slate-400 mb-1">${formatTime(c.created_at)}</p><p>${escapeHtml(c.comment_text)}</p></div>`).join('')
+                : '<p class="p-6 text-center text-xs text-slate-400">No comments yet.</p>')
+          }
+        </div>
+      `;
+    }
+
+    function setDesktopView(view) {
+      state.desktopView = view;
+      const list = document.getElementById('col-chat-list');
+      const thread = document.getElementById('col-chat-thread');
+      const feed = document.getElementById('col-feed');
+
+      list.classList.toggle('hidden', view === 'feed');
+      thread.classList.toggle('hidden', view === 'feed');
+      feed.classList.toggle('hidden', view === 'chats');
+      if (view !== 'chats') feed.classList.add('md:flex');
+      if (view !== 'feed') thread.classList.add('md:flex');
+
+      ['split', 'chats', 'feed'].forEach(v => {
+        const el = document.getElementById('nav-' + v);
+        if (!el) return;
+        el.className = v === view
+          ? 'relative flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-[10px] font-semibold transition'
+          : 'relative flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 text-[10px] font-medium transition';
+      });
+    }
+
+    function setMobileTab(tab) {
+      state.mobileTab = tab;
+      const list = document.getElementById('col-chat-list');
+      const thread = document.getElementById('col-chat-thread');
+      const feed = document.getElementById('col-feed');
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+
+      if (tab === 'chats') {
+        list.classList.remove('hidden');
+        thread.classList.add('hidden');
+        feed.classList.add('hidden');
+        document.getElementById('mob-tab-chats').classList.add('text-emerald-500');
+        document.getElementById('mob-tab-chats').classList.remove('text-slate-400');
+        document.getElementById('mob-tab-feed').classList.remove('text-emerald-500');
+        document.getElementById('mob-tab-feed').classList.add('text-slate-400');
+      } else {
+        list.classList.add('hidden');
+        thread.classList.add('hidden');
+        feed.classList.remove('hidden');
+        feed.classList.add('flex');
+        document.getElementById('mob-tab-feed').classList.add('text-emerald-500');
+        document.getElementById('mob-tab-feed').classList.remove('text-slate-400');
+        document.getElementById('mob-tab-chats').classList.remove('text-emerald-500');
+        document.getElementById('mob-tab-chats').classList.add('text-slate-400');
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        bootstrapUserSession(session.user);
+      } else {
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
