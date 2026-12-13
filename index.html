@@ -279,6 +279,9 @@
       </div>
 
       <div class="flex flex-col items-center gap-2.5">
+        <button onclick="requestPushNotificationPermission(true)" title="Enable Phone Alerts" class="p-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
         <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         </button>
@@ -405,8 +408,9 @@
             </label>
             <input
               id="message-input"
-              onfocus="scrollThreadToBottom()"
-              oninput="broadcastTyping()"
+              onfocus="markUserTypingOrComposing(true); scrollThreadToBottom()"
+              onblur="markUserTypingOrComposing(false)"
+              oninput="markUserTypingOrComposing(true); broadcastTyping()"
               type="text"
               autocomplete="off"
               placeholder="Type a message..."
@@ -426,6 +430,7 @@
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <h2 class="font-display font-bold text-lg tracking-tight">Public Pulse</h2>
+              <span id="refresh-paused-pill" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Typing • Sync Paused</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span id="feed-filter-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 cursor-pointer" onclick="clearFeedFilter()"></span>
@@ -441,7 +446,16 @@
           <div class="flex gap-3">
             <div id="composer-avatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-base overflow-hidden shrink-0">😎</div>
             <div class="flex-1 space-y-2">
-              <textarea id="post-input" rows="2" maxlength="280" placeholder="Broadcast to the live feed... (use #hashtags)" class="w-full bg-transparent text-base sm:text-sm resize-none focus:outline-none placeholder:text-slate-500"></textarea>
+              <textarea
+                id="post-input"
+                rows="2"
+                maxlength="280"
+                onfocus="markUserTypingOrComposing(true)"
+                onblur="markUserTypingOrComposing(false)"
+                oninput="markUserTypingOrComposing(true); updatePostCharCount()"
+                placeholder="Broadcast to the live feed... (use #hashtags)"
+                class="w-full bg-transparent text-base sm:text-sm resize-none focus:outline-none placeholder:text-slate-500"
+              ></textarea>
               <div id="post-image-preview-wrap" class="hidden relative inline-block">
                 <img id="post-image-preview" src="" class="max-h-36 rounded-xl border border-obsidian-700" />
                 <button type="button" onclick="clearPostImage()" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs">✕</button>
@@ -498,7 +512,8 @@
           <p class="text-[11px] text-slate-400">New DMs, likes, replies & reposts</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="markAllAlertsSeen()" class="text-xs text-emerald-400 hover:underline font-medium">Mark all read</button>
+          <button onclick="requestPushNotificationPermission(true)" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-semibold">Phone Alerts</button>
+          <button onclick="markAllAlertsSeen()" class="text-xs text-emerald-400 hover:underline font-medium">Mark read</button>
           <button onclick="closeAlertsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
         </div>
       </div>
@@ -539,7 +554,6 @@
         <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <form onsubmit="handleSaveProfile(event)" class="space-y-3">
-        <!-- CUSTOM PROFILE PICTURE UPLOAD -->
         <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
           <div id="edit-avatar-preview" class="w-14 h-14 rounded-full bg-obsidian-800 border border-emerald-500/40 flex items-center justify-center text-2xl overflow-hidden shrink-0">😎</div>
           <div class="flex-1 min-w-0">
@@ -611,6 +625,9 @@
   </div>
 
   <script>
+    const AUTO_REFRESH_INTERVAL_MS = 6.5 * 60 * 1000; // 6.5 minutes
+    const RESUME_AFTER_TYPING_MS = 5000; // 5s after leaving input/typing
+
     const EMOJI_DP_POOL = [
       '🦊','🐼','🦁','🐯','🐨','🐸','🦄','🐙','🦋','🐬',
       '🦅','🦉','🐺','🦖','🐳','🦩','🦚','🐝','🐢','🦈',
@@ -677,14 +694,103 @@
       realtimeReady: false,
       presenceChannel: null,
       pollTimer: null,
+      resumeTimer: null,
+      userComposing: false,
+      pendingRefreshWhileComposing: false,
       lastTypingSent: 0,
       knownMessageIds: null,
       knownInteractionIds: null,
       lastToastAction: null,
-      toastTimeout: null
+      toastTimeout: null,
+      pushPromptedThisSession: false
     };
 
-    // AVATAR RENDER HELPER (SUPPORTS CUSTOM PHOTO URL OR EMOJI DP)
+    // COMPOSING / COMMENTING GUARD SO FEED NEVER RE-RENDERS WHILE USER IS TYPING
+    function isAnyComposerFocused() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+
+    function updatePausedPill() {
+      const pill = document.getElementById('refresh-paused-pill');
+      if (!pill) return;
+      const paused = state.userComposing || isAnyComposerFocused();
+      pill.classList.toggle('hidden', !paused);
+    }
+
+    function markUserTypingOrComposing(isTyping) {
+      if (state.resumeTimer) {
+        clearTimeout(state.resumeTimer);
+        state.resumeTimer = null;
+      }
+
+      if (isTyping) {
+        state.userComposing = true;
+        updatePausedPill();
+        state.resumeTimer = setTimeout(() => {
+          if (!isAnyComposerFocused()) {
+            state.userComposing = false;
+            updatePausedPill();
+            if (state.pendingRefreshWhileComposing && state.me) {
+              state.pendingRefreshWhileComposing = false;
+              refreshAllData(state.me.id);
+            }
+          }
+        }, RESUME_AFTER_TYPING_MS);
+      } else {
+        state.resumeTimer = setTimeout(() => {
+          if (!isAnyComposerFocused()) {
+            state.userComposing = false;
+            updatePausedPill();
+            if (state.pendingRefreshWhileComposing && state.me) {
+              state.pendingRefreshWhileComposing = false;
+              refreshAllData(state.me.id);
+            }
+          }
+        }, 600);
+      }
+    }
+
+    // DEVICE / BROWSER PHONE POPUP NOTIFICATION PERMISSION & DISPATCH
+    async function requestPushNotificationPermission(showFeedback = false) {
+      if (!('Notification' in window)) {
+        if (showFeedback) showToast('ℹ️', 'Notifications', 'Your browser does not support system popups; in-app alerts are active.');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        if (showFeedback) showToast('🔔', 'Phone Alerts On', 'You will get popup notifications for DMs, likes, replies & reposts.');
+        return;
+      }
+      if (Notification.permission !== 'denied') {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted' && showFeedback) {
+          showToast('🔔', 'Phone Alerts Enabled', 'Popup notifications are now turned on.');
+        } else if (perm === 'denied' && showFeedback) {
+          showToast('⚠️', 'Alerts Blocked', 'Enable notifications in your browser/phone settings for popups.');
+        }
+      } else if (showFeedback) {
+        showToast('⚠️', 'Alerts Blocked', 'Enable notifications in your browser/phone settings for popups.');
+      }
+    }
+
+    function triggerSystemNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        const n = new Notification(title, {
+          body,
+          icon: './IMG_7944.jpeg',
+          badge: './IMG_7944.jpeg',
+          tag: 'pulsechat-' + Date.now()
+        });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+        };
+      } catch (_) {}
+    }
+
     function renderAvatarContent(user, imgClass = 'w-full h-full object-cover rounded-full') {
       const val = (user?.avatar || '').trim();
       if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('blob:')) {
@@ -830,28 +936,47 @@
       document.getElementById('app-shell').classList.remove('hidden');
 
       await ensureProfileExists(user);
-      await refreshAllData(user.id);
+      await refreshAllData(user.id, true);
       setupRealtime(user.id);
       startAutoRefreshLoop(user.id);
+
+      if (!state.pushPromptedThisSession) {
+        state.pushPromptedThisSession = true;
+        setTimeout(() => requestPushNotificationPermission(false), 1200);
+      }
     }
 
-    // AUTO-REFRESH LOOP + VISIBILITY SYNC (KEEPS DMS & FEED FRESH AUTOMATICALLY)
+    // 6.5-MINUTE AUTO-REFRESH LOOP (PAUSES WHILE TYPING/COMMENTING)
     function startAutoRefreshLoop(myId) {
       if (state.pollTimer) clearInterval(state.pollTimer);
       state.pollTimer = setInterval(() => {
-        if (state.me && document.visibilityState === 'visible') {
-          refreshAllData(myId);
+        if (!state.me || document.visibilityState !== 'visible') return;
+        if (state.userComposing || isAnyComposerFocused()) {
+          state.pendingRefreshWhileComposing = true;
+          updatePausedPill();
+          return;
         }
-      }, 4000);
+        refreshAllData(myId);
+      }, AUTO_REFRESH_INTERVAL_MS);
     }
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && state.me) {
+        if (state.userComposing || isAnyComposerFocused()) {
+          state.pendingRefreshWhileComposing = true;
+          return;
+        }
         refreshAllData(state.me.id);
       }
     });
 
-    async function refreshAllData(myId) {
+    async function refreshAllData(myId, forceRender = false) {
+      if (!forceRender && (state.userComposing || isAnyComposerFocused())) {
+        state.pendingRefreshWhileComposing = true;
+        updatePausedPill();
+        return;
+      }
+
       const { data: visibleProfiles } = await sb.rpc('get_visible_profiles');
       state.profiles = visibleProfiles || [];
       state.me = state.profiles.find(p => p.id === myId) || null;
@@ -888,7 +1013,7 @@
       if (!document.getElementById('alerts-modal').classList.contains('hidden')) renderAlertsModal();
     }
 
-    // IN-APP TOAST + NOTIFICATIONS ENGINE
+    // IN-APP TOAST + PHONE POPUP NOTIFICATIONS ENGINE
     function detectNewActivityAndNotify(myId) {
       const currentMsgIds = new Set(state.messages.map(m => m.id));
       const currentIntIds = new Set(state.interactions.map(i => i.id));
@@ -904,13 +1029,15 @@
         if (newIncomingDms.length > 0) {
           const latest = newIncomingDms[newIncomingDms.length - 1];
           const sender = getProfile(latest.sender_id);
+          const bodyText = latest.content || '📷 Sent a photo';
           if (state.activeChatUserId !== sender.id) {
             showToast(
               '💬',
               `New message from ${sender.display_name}`,
-              latest.content || '📷 Sent a photo',
+              bodyText,
               () => openChatWith(sender.id, iAddedThem(sender.id) ? 'contact' : 'feed')
             );
+            triggerSystemNotification(`Message from ${sender.display_name}`, bodyText);
           }
         }
       }
@@ -934,6 +1061,7 @@
             if (window.innerWidth < 768) setMobileTab('feed');
             else setDesktopView('split');
           });
+          triggerSystemNotification(`PulseChat • ${actor.display_name}`, actionText);
         }
       }
 
@@ -980,7 +1108,6 @@
       const myPostsMap = new Map(state.posts.filter(p => p.author_id === myId).map(p => [p.id, p]));
       const items = [];
 
-      // 1. Incoming DMs
       state.messages.forEach(m => {
         if (m.receiver_id === myId && m.sender_id !== myId && !iBlockedThem(m.sender_id)) {
           const sender = getProfile(m.sender_id);
@@ -999,7 +1126,6 @@
         }
       });
 
-      // 2. Likes, Comments & Reposts on my Posts
       state.interactions.forEach(i => {
         if (i.user_id !== myId && myPostsMap.has(i.post_id) && !iBlockedThem(i.user_id)) {
           const actor = getProfile(i.user_id);
@@ -1037,7 +1163,6 @@
       if (!state.me) return;
       const myId = state.me.id;
 
-      // Unread DMs count
       const unreadDms = state.messages.filter(m =>
         m.receiver_id === myId &&
         !m.read_at &&
@@ -1060,7 +1185,6 @@
         deskChatBadge.classList.add('hidden');
       }
 
-      // Unseen Alerts count
       const seenAfter = getAlertsSeenTimestamp();
       const unseenAlerts = buildAlertsList().filter(a => a.time > seenAfter).length;
 
@@ -1202,7 +1326,7 @@
         alert('Admin action failed: ' + error.message);
         return;
       }
-      await refreshAllData(state.me.id);
+      await refreshAllData(state.me.id, true);
     }
 
     function renderAdminModal() {
@@ -1435,7 +1559,7 @@
 
       msgEl.className = 'text-xs text-emerald-400';
       msgEl.textContent = 'Profile saved!';
-      await refreshAllData(state.me.id);
+      await refreshAllData(state.me.id, true);
       setTimeout(closeEditProfileModal, 500);
     }
 
@@ -1485,7 +1609,7 @@
       } else {
         await sb.from('blocked_users').insert({ blocker_id: state.me.id, blocked_id: otherId });
       }
-      await refreshAllData(state.me.id);
+      await refreshAllData(state.me.id, true);
     }
 
     async function toggleMuteUser(otherId) {
@@ -1495,7 +1619,7 @@
       } else {
         await sb.from('muted_users').insert({ muter_id: state.me.id, muted_id: otherId });
       }
-      await refreshAllData(state.me.id);
+      await refreshAllData(state.me.id, true);
     }
 
     function getFeedSentCountTo(otherId) {
@@ -1515,7 +1639,7 @@
         return;
       }
       state.chatSource = 'contact';
-      await refreshAllData(state.me.id);
+      await refreshAllData(state.me.id, true);
     }
 
     function openAddContactModal() {
@@ -1571,7 +1695,7 @@
       if (!state.me) return;
       const { error } = await sb.from('messages').delete().eq('id', msgId).eq('sender_id', state.me.id);
       if (error) alert(error.message);
-      else await refreshAllData(state.me.id);
+      else await refreshAllData(state.me.id, true);
     }
 
     // CHATS (SORTED WITH NEWEST DM ALWAYS AT THE TOP)
@@ -1621,7 +1745,6 @@
         ));
       }
 
-      // Sort newest DM conversation at the top
       const enriched = users.map(u => {
         const threadMsgs = state.messages.filter(m =>
           (m.sender_id === state.me.id && m.receiver_id === u.id) ||
@@ -1852,6 +1975,7 @@
       const fromFeed = !iAddedThem(state.activeChatUserId) && state.chatSource === 'feed';
       input.value = '';
       clearDmImage();
+      markUserTypingOrComposing(false);
 
       let mediaUrl = null;
       if (file) {
@@ -1870,15 +1994,16 @@
       if (error) {
         alert('Message blocked: ' + error.message);
       } else {
-        await refreshAllData(state.me.id);
+        await refreshAllData(state.me.id, true);
         scrollThreadToBottom();
       }
     }
 
-    // FEED, HASHTAGS & DELETE OWN POST
-    document.getElementById('post-input').addEventListener('input', function () {
-      document.getElementById('post-char-count').textContent = `${this.value.length} / 280`;
-    });
+    // FEED, HASHTAGS, COMMENTS & DELETE OWN POST
+    function updatePostCharCount() {
+      const inp = document.getElementById('post-input');
+      if (inp) document.getElementById('post-char-count').textContent = `${inp.value.length} / 280`;
+    }
 
     function filterByHashtag(tag) {
       const searchEl = document.getElementById('feed-search');
@@ -1929,8 +2054,9 @@
 
       input.value = '';
       clearPostImage();
-      document.getElementById('post-char-count').textContent = '0 / 280';
-      await refreshAllData(state.me.id);
+      markUserTypingOrComposing(false);
+      updatePostCharCount();
+      await refreshAllData(state.me.id, true);
     }
 
     async function deletePost(postId) {
@@ -1939,7 +2065,7 @@
       if (!ok) return;
       const { error } = await sb.from('posts').delete().eq('id', postId);
       if (error) alert(error.message);
-      else await refreshAllData(state.me.id);
+      else await refreshAllData(state.me.id, true);
     }
 
     async function toggleInteraction(postId, type) {
@@ -1955,14 +2081,17 @@
         alert('Action failed: ' + error.message);
         return;
       }
-      await refreshAllData(state.me.id);
+      await refreshAllData(state.me.id, true);
     }
 
     async function handleAddComment(e, postId) {
       e.preventDefault();
       const input = e.target.querySelector('input');
-      const commentText = input.value.trim();
+      const commentText = (input?.value || '').trim();
       if (!commentText || !state.me) return;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
 
       const { error } = await sb.from('post_interactions').insert({
         post_id: postId,
@@ -1971,12 +2100,16 @@
         comment_text: commentText
       });
 
+      if (submitBtn) submitBtn.disabled = false;
+
       if (error) {
-        alert('Reply failed: ' + error.message);
+        showToast('⚠️', 'Could not post reply', error.message);
         return;
       }
+
       input.value = '';
-      await refreshAllData(state.me.id);
+      markUserTypingOrComposing(false);
+      await refreshAllData(state.me.id, true);
     }
 
     function renderFeed() {
@@ -2076,8 +2209,15 @@
               ` : ''}
 
               <form onsubmit="handleAddComment(event, '${post.id}')" class="mt-2.5 flex gap-1.5">
-                <input type="text" placeholder="Reply..." class="flex-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none" />
-                <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-obsidian-800 text-[11px] font-medium hover:text-emerald-400">Reply</button>
+                <input
+                  type="text"
+                  onfocus="markUserTypingOrComposing(true)"
+                  onblur="markUserTypingOrComposing(false)"
+                  oninput="markUserTypingOrComposing(true)"
+                  placeholder="Write a reply..."
+                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-base sm:text-xs focus:outline-none focus:border-emerald-500"
+                />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-[11px] font-semibold">Reply</button>
               </form>
             </div>
           </div>
@@ -2154,6 +2294,9 @@
             ${isMe ? `
               <button onclick="closeProfileDrawer(); openEditProfileModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
                 Edit Profile & Photo
+              </button>
+              <button onclick="requestPushNotificationPermission(true)" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-400 text-xs font-semibold">
+                Enable Phone Alerts
               </button>
               ${state.me?.is_admin ? `
                 <button onclick="closeProfileDrawer(); openAdminModal()" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 text-xs font-semibold">
