@@ -59,8 +59,10 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* SUPABASE-STYLE GLOWING LINE-DRAW SPLASH ANIMATION */
+    /* SPLASH SCREEN */
     #splash-screen {
       background: #040608;
       transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s ease;
@@ -90,27 +92,17 @@
       transform: translateY(8px);
       animation: fadeUpWordmark 0.65s ease-out 0.85s forwards;
     }
-    @keyframes drawStroke {
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes fadeUpWordmark {
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+    @keyframes fadeUpWordmark { to { opacity: 1; transform: translateY(0); } }
     @keyframes logoPulseBreath {
-      from {
-        filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.7))
-                drop-shadow(0 0 22px rgba(16, 185, 129, 0.35));
-      }
-      to {
-        filter: drop-shadow(0 0 14px rgba(52, 211, 153, 1))
-                drop-shadow(0 0 38px rgba(16, 185, 129, 0.65));
-      }
+      from { filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.7)) drop-shadow(0 0 22px rgba(16, 185, 129, 0.35)); }
+      to { filter: drop-shadow(0 0 14px rgba(52, 211, 153, 1)) drop-shadow(0 0 38px rgba(16, 185, 129, 0.65)); }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 h-[100dvh] w-full flex flex-col overflow-hidden">
 
-  <!-- FULLSCREEN ANIMATED SPLASH SCREEN -->
+  <!-- SPLASH SCREEN -->
   <div id="splash-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center select-none">
     <div class="relative flex flex-col items-center">
       <div class="absolute -inset-12 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
@@ -122,22 +114,8 @@
             <stop offset="100%" stop-color="#06B6D4" />
           </linearGradient>
         </defs>
-        <path
-          class="draw-bubble"
-          d="M60 16C34.595 16 14 34.804 14 58C14 68.42 18.165 77.953 25.066 85.29L19.5 103L38.94 96.65C45.36 98.82 52.51 100 60 100C85.405 100 106 81.196 106 58C106 34.804 85.405 16 60 16Z"
-          stroke="url(#pulseGrad)"
-          stroke-width="5.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <path
-          class="draw-pulse"
-          d="M16 59H34L42 46L51 74L61 36L70 67L78 52L85 59H104"
-          stroke="url(#pulseGrad)"
-          stroke-width="5.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
+        <path class="draw-bubble" d="M60 16C34.595 16 14 34.804 14 58C14 68.42 18.165 77.953 25.066 85.29L19.5 103L38.94 96.65C45.36 98.82 52.51 100 60 100C85.405 100 106 81.196 106 58C106 34.804 85.405 16 60 16Z" stroke="url(#pulseGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path class="draw-pulse" d="M16 59H34L42 46L51 74L61 36L70 67L78 52L85 59H104" stroke="url(#pulseGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
       <div class="splash-wordmark mt-5 text-center">
         <div class="font-display text-2xl sm:text-3xl font-bold tracking-tight">
@@ -157,7 +135,7 @@
     <button type="button" onclick="event.stopPropagation(); hideToast()" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
   </div>
 
-  <!-- AUTH SCREEN -->
+  <!-- AUTH SCREEN (USERNAME-FIRST, NO PHONE NUMBER) -->
   <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-50 dark:bg-obsidian-950 flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto">
       <div class="flex items-center gap-3 mb-6">
@@ -169,7 +147,7 @@
         </div>
         <div>
           <h1 class="font-display text-2xl font-bold tracking-tight">PulseChat</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">WhatsApp privacy meets live X feed</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Private messaging meets live social pulse</p>
         </div>
       </div>
 
@@ -188,11 +166,19 @@
             <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
             <input id="auth-name" type="text" placeholder="e.g. Jordan Rivera" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Handle</label>
-              <input id="auth-handle" type="text" placeholder="jordan_r" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400">Username (no spaces)</label>
+              <span id="username-status" class="text-[11px] font-medium"></span>
             </div>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-slate-400 text-sm font-mono">@</span>
+              <input id="auth-handle" type="text" oninput="handleUsernameInput(this)" placeholder="jordan_r" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gender</label>
               <select id="auth-gender" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500">
@@ -202,17 +188,11 @@
                 <option value="Prefer not to say" selected>Prefer not to say</option>
               </select>
             </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="col-span-2">
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
-              <input id="auth-phone" type="tel" placeholder="+15552345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
-            </div>
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Emoji DP</label>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Emoji Avatar</label>
               <div class="flex gap-1">
                 <input id="auth-avatar" type="text" maxlength="4" class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center focus:outline-none focus:border-emerald-500" />
-                <button type="button" onclick="randomizeSignupEmoji()" title="Pick random emoji" class="px-2 rounded-xl bg-obsidian-850 border border-obsidian-700 text-xs hover:text-emerald-400">🎲</button>
+                <button type="button" onclick="randomizeSignupEmoji()" title="Pick random emoji" class="px-2.5 rounded-xl bg-obsidian-850 border border-obsidian-700 text-xs hover:text-emerald-400">🎲</button>
               </div>
             </div>
           </div>
@@ -267,9 +247,9 @@
             <span>Alerts</span>
             <span id="desk-alert-badge" class="hidden absolute top-1 right-2 px-1 min-w-[16px] h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
           </button>
-          <button onclick="openAddContactModal()" class="flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 text-[10px] font-medium transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-            <span>Add</span>
+          <button onclick="openFindUserModal()" class="flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 text-[10px] font-medium transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Find</span>
           </button>
           <button id="rail-admin-btn" onclick="openAdminModal()" class="hidden flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-amber-400 hover:bg-amber-500/15 text-[10px] font-semibold transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -279,7 +259,7 @@
       </div>
 
       <div class="flex flex-col items-center gap-2.5">
-        <button onclick="requestPushNotificationPermission(true)" title="Enable Phone Alerts" class="p-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition">
+        <button onclick="requestPushNotificationPermission(true)" title="Enable Lock-Screen Push Alerts" class="p-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-obsidian-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </button>
         <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-obsidian-800 transition">
@@ -311,8 +291,8 @@
             <button id="header-admin-btn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 text-xs font-semibold transition">
               Admin
             </button>
-            <button onclick="openAddContactModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white hover:bg-emerald-400 text-xs font-semibold transition shadow-xs">
-              + Contact
+            <button onclick="openFindUserModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white hover:bg-emerald-400 text-xs font-semibold transition shadow-xs">
+              @ Find User
             </button>
             <button onclick="openAlertsModal()" class="md:hidden relative p-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-300">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -322,11 +302,11 @@
         </div>
 
         <div class="p-3 space-y-2 border-b border-slate-200 dark:border-obsidian-800 shrink-0">
-          <input id="chat-search" oninput="renderChatList()" type="text" placeholder="Search people or chats..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-transparent focus:border-emerald-500/50 text-xs focus:outline-none" />
+          <input id="chat-search" oninput="renderChatList()" type="text" placeholder="Filter active chats by @username..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-transparent focus:border-emerald-500/50 text-xs focus:outline-none" />
           <div class="flex items-center justify-between gap-1">
             <div class="flex gap-1.5 text-xs font-medium">
               <button onclick="setChatFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-500 text-white">All</button>
-              <button onclick="setChatFilter('contacts')" id="filter-contacts" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">Contacts</button>
+              <button onclick="setChatFilter('friends')" id="filter-friends" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">Following</button>
               <button onclick="setChatFilter('feed_chats')" id="filter-feed_chats" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-500 dark:text-slate-400">From Feed</button>
             </div>
             <button onclick="setMobileTab('feed')" class="md:hidden text-[11px] font-semibold text-emerald-400 px-2 py-1 rounded-lg bg-emerald-500/10">
@@ -338,13 +318,13 @@
         <div id="chat-list-container" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-obsidian-800/60"></div>
       </section>
 
-      <!-- COLUMN 2: PRIVATE THREAD (MOBILE & DESKTOP NATIVE VIEWPORT) -->
+      <!-- COLUMN 2: PRIVATE THREAD -->
       <section id="col-chat-thread" class="hidden md:flex flex-1 flex-col min-h-0 h-full bg-slate-50 dark:bg-obsidian-950 chat-wallpaper border-r border-slate-200 dark:border-obsidian-800 relative">
         <div id="thread-empty" class="flex-1 flex flex-col items-center justify-center text-center p-6">
           <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl mb-4">💬</div>
           <h3 class="font-display font-bold text-lg">Private Chats</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1.5 leading-relaxed">
-            Tap a conversation or <b>+ Contact</b> to start chatting. New incoming messages automatically move to the top of your list.
+            Tap <b>@ Find User</b> to search anyone by username, or tap a conversation on the left to send texts, voice notes, photos, and videos.
           </p>
         </div>
 
@@ -372,8 +352,8 @@
               </button>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button id="thread-add-btn" onclick="addContactById(state.activeChatUserId)" class="hidden px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-semibold transition">
-                + Contact
+              <button id="thread-add-btn" onclick="addFriendById(state.activeChatUserId)" class="hidden px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-semibold transition">
+                + Follow
               </button>
               <button id="thread-mute-btn" onclick="toggleMuteUser(state.activeChatUserId)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-850 hover:bg-obsidian-800 text-slate-400 text-[11px] font-medium transition">
                 Mute
@@ -391,21 +371,47 @@
           <!-- SCROLLABLE MESSAGES AREA -->
           <div id="messages-container" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5"></div>
 
-          <!-- DM IMAGE PREVIEW -->
-          <div id="dm-image-preview-wrap" class="hidden px-4 py-2 bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-2">
-              <img id="dm-image-preview" src="" class="h-12 w-12 object-cover rounded-lg border border-obsidian-700" />
-              <span class="text-xs text-slate-400">Image attached</span>
+          <!-- QUOTE REPLY BANNER -->
+          <div id="reply-quote-bar" class="hidden px-4 py-2 bg-obsidian-900 border-t border-emerald-500/30 flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0 border-l-2 border-emerald-400 pl-2.5">
+              <p id="reply-quote-author" class="text-[11px] font-semibold text-emerald-400">Replying to...</p>
+              <p id="reply-quote-text" class="text-xs text-slate-300 truncate"></p>
             </div>
-            <button type="button" onclick="clearDmImage()" class="text-xs text-rose-400 hover:underline">Remove</button>
+            <button type="button" onclick="clearReplyQuote()" class="text-xs text-slate-400 hover:text-white px-1.5">✕</button>
           </div>
 
-          <!-- ANDROID-FRIENDLY STICKY MESSAGE COMPOSER -->
-          <form onsubmit="handleSendMessage(event)" class="p-2.5 sm:p-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center gap-2 shrink-0 z-20">
-            <label class="p-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 cursor-pointer transition shrink-0" title="Attach Photo">
-              <input id="dm-image-input" type="file" accept="image/*" class="hidden" onchange="handleDmImageSelect(event)" />
+          <!-- DM MEDIA PREVIEW (PHOTO OR VIDEO) -->
+          <div id="dm-media-preview-wrap" class="hidden px-4 py-2 bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5">
+              <img id="dm-image-preview" src="" class="hidden h-12 w-12 object-cover rounded-lg border border-obsidian-700" />
+              <video id="dm-video-preview" src="" class="hidden h-12 w-16 object-cover rounded-lg border border-obsidian-700" muted></video>
+              <span id="dm-media-label" class="text-xs text-emerald-400 font-medium">Media ready to send (text optional)</span>
+            </div>
+            <button type="button" onclick="clearDmMedia()" class="text-xs text-rose-400 hover:underline">Remove</button>
+          </div>
+
+          <!-- VOICE NOTE RECORDING BAR -->
+          <div id="voice-recording-bar" class="hidden px-4 py-2.5 bg-rose-500/15 border-t border-rose-500/30 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+              <span class="text-xs font-semibold text-rose-300">Recording Voice Note...</span>
+              <span id="voice-timer" class="text-xs font-mono text-white">0:00</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="cancelVoiceRecording()" class="px-2.5 py-1 rounded-lg bg-obsidian-850 text-xs text-slate-300">Cancel</button>
+              <button type="button" onclick="stopAndSendVoiceNote()" class="px-3 py-1 rounded-lg bg-emerald-500 text-white text-xs font-semibold">Send Voice</button>
+            </div>
+          </div>
+
+          <!-- STICKY MESSAGE COMPOSER -->
+          <form onsubmit="handleSendMessage(event)" class="p-2.5 sm:p-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] bg-white dark:bg-obsidian-900 border-t border-slate-200 dark:border-obsidian-800 flex items-center gap-1.5 shrink-0 z-20">
+            <label class="p-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 cursor-pointer transition shrink-0" title="Attach Photo or Video">
+              <input id="dm-media-input" type="file" accept="image/*,video/*" class="hidden" onchange="handleDmMediaSelect(event)" />
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             </label>
+            <button type="button" onclick="toggleVoiceRecording()" id="voice-mic-btn" class="p-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 transition shrink-0" title="Record Voice Note">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
             <input
               id="message-input"
               onfocus="markUserTypingOrComposing(true); scrollThreadToBottom()"
@@ -413,8 +419,8 @@
               oninput="markUserTypingOrComposing(true); broadcastTyping()"
               type="text"
               autocomplete="off"
-              placeholder="Type a message..."
-              class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-base sm:text-sm focus:outline-none focus:border-emerald-500 disabled:opacity-50"
+              placeholder="Message or send media..."
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-base sm:text-sm focus:outline-none focus:border-emerald-500 disabled:opacity-50"
             />
             <button id="message-send-btn" type="submit" class="w-11 h-11 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 active:scale-95 transition disabled:opacity-40 shrink-0">
               <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -424,7 +430,7 @@
       </section>
 
       <!-- COLUMN 3: PUBLIC PULSE FEED -->
-      <section id="col-feed" class="hidden md:flex w-full md:w-96 lg:w-[420px] bg-white dark:bg-obsidian-900 flex-col min-h-0 shrink-0 pb-14 md:pb-0">
+      <section id="col-feed" class="hidden md:flex w-full md:w-96 lg:w-[430px] bg-white dark:bg-obsidian-900 flex-col min-h-0 shrink-0 pb-14 md:pb-0">
         <div class="px-4 py-3 border-b border-slate-200 dark:border-obsidian-800 space-y-2 shrink-0">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -439,9 +445,17 @@
               </button>
             </div>
           </div>
-          <input id="feed-search" oninput="renderFeed()" type="text" placeholder="Search pulses or #hashtags..." class="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none focus:border-emerald-500/50 border border-transparent" />
+
+          <input id="feed-search" oninput="renderFeed()" type="text" placeholder="Search pulses, @usernames, or #hashtags..." class="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none focus:border-emerald-500/50 border border-transparent" />
+
+          <!-- TRENDING #HASHTAGS STRIP -->
+          <div id="trending-hashtags-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
         </div>
 
+        <!-- WHO TO CHAT WITH BAR -->
+        <div id="who-to-chat-bar" class="px-3.5 py-2.5 border-b border-slate-200 dark:border-obsidian-800 bg-slate-50/60 dark:bg-obsidian-950/50 shrink-0"></div>
+
+        <!-- PULSE COMPOSER (TEXT, PHOTO/VIDEO WITHOUT TEXT, & INTERACTIVE POLLS) -->
         <form onsubmit="handleCreatePost(event)" class="p-3.5 border-b border-slate-200 dark:border-obsidian-800 space-y-2.5 shrink-0">
           <div class="flex gap-3">
             <div id="composer-avatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center text-base overflow-hidden shrink-0">😎</div>
@@ -453,21 +467,40 @@
                 onfocus="markUserTypingOrComposing(true)"
                 onblur="markUserTypingOrComposing(false)"
                 oninput="markUserTypingOrComposing(true); updatePostCharCount()"
-                placeholder="Broadcast to the live feed... (use #hashtags)"
+                placeholder="Share a thought, photo, video, or poll..."
                 class="w-full bg-transparent text-base sm:text-sm resize-none focus:outline-none placeholder:text-slate-500"
               ></textarea>
-              <div id="post-image-preview-wrap" class="hidden relative inline-block">
-                <img id="post-image-preview" src="" class="max-h-36 rounded-xl border border-obsidian-700" />
-                <button type="button" onclick="clearPostImage()" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs">✕</button>
+
+              <!-- PHOTO OR VIDEO PREVIEW -->
+              <div id="post-media-preview-wrap" class="hidden relative inline-block">
+                <img id="post-image-preview" src="" class="hidden max-h-36 rounded-xl border border-obsidian-700" />
+                <video id="post-video-preview" src="" class="hidden max-h-36 rounded-xl border border-obsidian-700" controls muted></video>
+                <button type="button" onclick="clearPostMedia()" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs">✕</button>
+              </div>
+
+              <!-- INTERACTIVE POLL BUILDER -->
+              <div id="poll-builder-wrap" class="hidden p-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-emerald-400">📊 Pulse Poll</span>
+                  <button type="button" onclick="togglePollBuilder(false)" class="text-[11px] text-rose-400 hover:underline">Remove Poll</button>
+                </div>
+                <input id="poll-opt-1" type="text" maxlength="60" onfocus="markUserTypingOrComposing(true)" onblur="markUserTypingOrComposing(false)" placeholder="Option 1" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-obsidian-700 text-xs focus:outline-none" />
+                <input id="poll-opt-2" type="text" maxlength="60" onfocus="markUserTypingOrComposing(true)" onblur="markUserTypingOrComposing(false)" placeholder="Option 2" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-obsidian-700 text-xs focus:outline-none" />
+                <input id="poll-opt-3" type="text" maxlength="60" onfocus="markUserTypingOrComposing(true)" onblur="markUserTypingOrComposing(false)" placeholder="Option 3 (optional)" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-obsidian-700 text-xs focus:outline-none" />
+                <input id="poll-opt-4" type="text" maxlength="60" onfocus="markUserTypingOrComposing(true)" onblur="markUserTypingOrComposing(false)" placeholder="Option 4 (optional)" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-obsidian-700 text-xs focus:outline-none" />
               </div>
             </div>
           </div>
+
           <div class="flex items-center justify-between pt-1">
-            <div class="flex items-center gap-3">
-              <label class="p-1.5 rounded-lg bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 cursor-pointer transition" title="Attach Photo">
-                <input id="post-image-input" type="file" accept="image/*" class="hidden" onchange="handlePostImageSelect(event)" />
+            <div class="flex items-center gap-2">
+              <label class="p-1.5 rounded-lg bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 cursor-pointer transition" title="Attach Photo or Video">
+                <input id="post-media-input" type="file" accept="image/*,video/*" class="hidden" onchange="handlePostMediaSelect(event)" />
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               </label>
+              <button type="button" onclick="togglePollBuilder()" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-850 text-slate-400 hover:text-emerald-400 text-[11px] font-medium transition">
+                📊 Poll
+              </button>
               <span id="post-char-count" class="text-[11px] font-mono text-slate-400">0 / 280</span>
             </div>
             <button id="post-submit-btn" type="submit" class="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold shadow-sm transition">
@@ -480,7 +513,7 @@
       </section>
     </div>
 
-    <!-- MOBILE BOTTOM NAV (HIDES AUTOMATICALLY INSIDE OPEN CHAT THREAD SO KEYBOARD HAS FULL ROOM) -->
+    <!-- MOBILE BOTTOM NAV -->
     <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-t border-slate-200 dark:border-obsidian-800 flex items-center justify-around z-30">
       <button onclick="setMobileTab('chats')" id="mob-tab-chats" class="relative flex flex-col items-center gap-0.5 text-emerald-500 text-[11px] font-semibold px-3 py-1">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -503,16 +536,46 @@
     </nav>
   </div>
 
+  <!-- FULLSCREEN MEDIA LIGHTBOX (VIEW & SAVE PHOTOS/VIDEOS) -->
+  <div id="media-lightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[95] bg-black/95 backdrop-blur-md flex flex-col">
+    <div onclick="event.stopPropagation()" class="px-4 py-3 flex items-center justify-between border-b border-white/10">
+      <span id="lightbox-title" class="text-xs font-mono text-slate-300">Media Preview</span>
+      <div class="flex items-center gap-2">
+        <button id="lightbox-save-btn" onclick="downloadLightboxMedia()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold flex items-center gap-1.5">
+          <span>⬇ Save</span>
+        </button>
+        <button onclick="closeMediaLightbox()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold">✕</button>
+      </div>
+    </div>
+    <div class="flex-1 flex items-center justify-center p-4 overflow-hidden">
+      <img id="lightbox-img" onclick="event.stopPropagation()" src="" class="hidden max-h-full max-w-full object-contain rounded-xl shadow-2xl" />
+      <video id="lightbox-video" onclick="event.stopPropagation()" src="" class="hidden max-h-full max-w-full object-contain rounded-xl shadow-2xl" controls autoplay playsinline></video>
+    </div>
+  </div>
+
+  <!-- SHARE PULSE TO DM MODAL -->
+  <div id="share-dm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-base">Send Pulse via DM</h3>
+        <button onclick="closeShareDmModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="share-dm-preview" class="p-3 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-obsidian-700 text-xs text-slate-300 mb-3 line-clamp-2"></div>
+      <input id="share-dm-search" oninput="renderShareDmUsers()" type="text" placeholder="Search @username..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-xs mb-2.5 focus:outline-none" />
+      <div id="share-dm-users" class="max-h-60 overflow-y-auto divide-y divide-obsidian-800"></div>
+    </div>
+  </div>
+
   <!-- NOTIFICATIONS / ALERTS MODAL -->
   <div id="alerts-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[85dvh] bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
         <div>
           <h3 class="font-display font-bold text-base">Notifications</h3>
-          <p class="text-[11px] text-slate-400">New DMs, likes, replies & reposts</p>
+          <p class="text-[11px] text-slate-400">DMs, reactions, likes, replies & polls</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="requestPushNotificationPermission(true)" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-semibold">Phone Alerts</button>
+          <button onclick="requestPushNotificationPermission(true)" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-semibold">Push Alerts</button>
           <button onclick="markAllAlertsSeen()" class="text-xs text-emerald-400 hover:underline font-medium">Mark read</button>
           <button onclick="closeAlertsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
         </div>
@@ -539,14 +602,14 @@
   <div id="profile-drawer" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end">
     <div class="w-full max-w-md bg-white dark:bg-obsidian-900 h-full flex flex-col border-l border-slate-200 dark:border-obsidian-800 shadow-2xl">
       <div class="px-4 py-3.5 border-b border-slate-200 dark:border-obsidian-800 flex items-center justify-between">
-        <h3 class="font-display font-bold text-base">Contact Info & Activity</h3>
+        <h3 class="font-display font-bold text-base">Profile & Activity</h3>
         <button onclick="closeProfileDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
       </div>
       <div id="profile-drawer-body" class="flex-1 overflow-y-auto"></div>
     </div>
   </div>
 
-  <!-- EDIT PROFILE MODAL (WITH CUSTOM PROFILE PHOTO UPLOAD) -->
+  <!-- EDIT PROFILE MODAL -->
   <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 rounded-2xl p-5 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-3">
@@ -558,7 +621,7 @@
           <div id="edit-avatar-preview" class="w-14 h-14 rounded-full bg-obsidian-800 border border-emerald-500/40 flex items-center justify-center text-2xl overflow-hidden shrink-0">😎</div>
           <div class="flex-1 min-w-0">
             <p class="text-xs font-semibold">Profile Picture</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Upload a custom photo or use your emoji DP</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Upload a photo or use your emoji avatar</p>
             <div class="flex items-center gap-2 mt-2">
               <label class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold cursor-pointer transition">
                 <input id="edit-avatar-file" type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoSelect(event)" />
@@ -586,13 +649,9 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Fallback Emoji DP</label>
+            <label class="block text-xs text-slate-400 mb-1">Fallback Emoji</label>
             <input id="edit-avatar" type="text" maxlength="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm text-center" />
           </div>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Phone Number</label>
-          <input id="edit-phone" type="tel" required class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Bio / About</label>
@@ -606,27 +665,37 @@
     </div>
   </div>
 
-  <!-- ADD CONTACT MODAL -->
-  <div id="add-contact-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- FIND USER BY USERNAME MODAL -->
+  <div id="find-user-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 rounded-2xl p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display font-bold text-base">Add Contact</h3>
-        <button onclick="closeAddContactModal()" class="text-slate-400 hover:text-white">✕</button>
+        <h3 class="font-display font-bold text-base">Find User by @Username</h3>
+        <button onclick="closeFindUserModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-slate-400 mb-3">Enter a friend's phone number or @handle to add and message them.</p>
-      <form onsubmit="handleAddContactByQuery(event)" class="space-y-3">
-        <input id="contact-lookup-input" type="text" required placeholder="+15552345678 or @handle" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:border-emerald-500" />
-        <p id="contact-lookup-msg" class="text-xs hidden"></p>
+      <p class="text-xs text-slate-400 mb-3">Type an exact @username (no spaces) to follow and start messaging.</p>
+      <form onsubmit="handleFindUserByUsername(event)" class="space-y-3">
+        <div class="relative flex items-center">
+          <span class="absolute left-3.5 text-slate-400 text-sm font-mono">@</span>
+          <input id="username-lookup-input" type="text" required oninput="this.value = this.value.replace(/\s+/g, '').toLowerCase()" placeholder="username" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+        </div>
+        <p id="username-lookup-msg" class="text-xs hidden"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold">
-          Find & Add Contact
+          Find & Start Chat
         </button>
       </form>
     </div>
   </div>
 
   <script>
-    const AUTO_REFRESH_INTERVAL_MS = 6.5 * 60 * 1000; // 6.5 minutes
-    const RESUME_AFTER_TYPING_MS = 5000; // 5s after leaving input/typing
+    const AUTO_REFRESH_INTERVAL_MS = 6.5 * 60 * 1000;
+    const RESUME_AFTER_TYPING_MS = 5000;
+
+    // Register Service Worker for true background / lock-screen push notifications
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     const EMOJI_DP_POOL = [
       '🦊','🐼','🦁','🐯','🐨','🐸','🦄','🐙','🦋','🐬',
@@ -670,6 +739,8 @@
 
     const state = {
       authMode: 'login',
+      usernameIsAvailable: null,
+      usernameCheckTimer: null,
       me: null,
       profiles: [],
       contacts: [],
@@ -688,9 +759,21 @@
       drawerUserId: null,
       drawerTab: 'posts',
       pendingPostFile: null,
+      pendingPostMediaType: 'none',
       pendingDmFile: null,
+      pendingDmMediaType: 'none',
       pendingAvatarFile: null,
       clearCustomAvatar: false,
+      replyToMessage: null,
+      openReactionPickerMsgId: null,
+      sharingPostId: null,
+      lightboxUrl: '',
+      lightboxType: 'image',
+      mediaRecorder: null,
+      recordedChunks: [],
+      voiceTimerInterval: null,
+      voiceSeconds: 0,
+      touchStartX: 0,
       realtimeReady: false,
       presenceChannel: null,
       pollTimer: null,
@@ -705,7 +788,7 @@
       pushPromptedThisSession: false
     };
 
-    // COMPOSING / COMMENTING GUARD SO FEED NEVER RE-RENDERS WHILE USER IS TYPING
+    // COMPOSING GUARD
     function isAnyComposerFocused() {
       const active = document.activeElement;
       if (!active) return false;
@@ -725,7 +808,6 @@
         clearTimeout(state.resumeTimer);
         state.resumeTimer = null;
       }
-
       if (isTyping) {
         state.userComposing = true;
         updatePausedPill();
@@ -753,41 +835,63 @@
       }
     }
 
-    // DEVICE / BROWSER PHONE POPUP NOTIFICATION PERMISSION & DISPATCH
+    // TRUE WEB PUSH + SERVICE WORKER NOTIFICATIONS
     async function requestPushNotificationPermission(showFeedback = false) {
       if (!('Notification' in window)) {
-        if (showFeedback) showToast('ℹ️', 'Notifications', 'Your browser does not support system popups; in-app alerts are active.');
+        if (showFeedback) showToast('ℹ️', 'Notifications', 'In-app alerts are active.');
         return;
       }
       if (Notification.permission === 'granted') {
-        if (showFeedback) showToast('🔔', 'Phone Alerts On', 'You will get popup notifications for DMs, likes, replies & reposts.');
+        await syncPushSubscriptionRecord();
+        if (showFeedback) showToast('🔔', 'Push Alerts Active', 'Lock-screen & background notifications are enabled.');
         return;
       }
       if (Notification.permission !== 'denied') {
         const perm = await Notification.requestPermission();
-        if (perm === 'granted' && showFeedback) {
-          showToast('🔔', 'Phone Alerts Enabled', 'Popup notifications are now turned on.');
-        } else if (perm === 'denied' && showFeedback) {
-          showToast('⚠️', 'Alerts Blocked', 'Enable notifications in your browser/phone settings for popups.');
+        if (perm === 'granted') {
+          await syncPushSubscriptionRecord();
+          if (showFeedback) showToast('🔔', 'Push Alerts Enabled', 'You will get lock-screen notifications.');
+        } else if (showFeedback) {
+          showToast('⚠️', 'Alerts Blocked', 'Enable notifications in phone/browser settings.');
         }
       } else if (showFeedback) {
-        showToast('⚠️', 'Alerts Blocked', 'Enable notifications in your browser/phone settings for popups.');
+        showToast('⚠️', 'Alerts Blocked', 'Enable notifications in phone/browser settings.');
       }
     }
 
-    function triggerSystemNotification(title, body) {
+    async function syncPushSubscriptionRecord() {
+      if (!state.me || !('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          await sb.from('push_subscriptions').upsert({
+            user_id: state.me.id,
+            endpoint: sub.endpoint,
+            subscription: sub.toJSON()
+          }, { onConflict: 'endpoint' });
+        }
+      } catch (_) {}
+    }
+
+    async function triggerSystemNotification(title, body) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       try {
-        const n = new Notification(title, {
-          body,
-          icon: './IMG_7944.jpeg',
-          badge: './IMG_7944.jpeg',
-          tag: 'pulsechat-' + Date.now()
-        });
-        n.onclick = () => {
-          window.focus();
-          n.close();
-        };
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.showNotification(title, {
+            body,
+            icon: './IMG_7944.jpeg',
+            badge: './IMG_7944.jpeg',
+            vibrate: [150, 75, 150],
+            tag: 'pulsechat-' + Date.now()
+          });
+          return;
+        }
+      } catch (_) {}
+      try {
+        const n = new Notification(title, { body, icon: './IMG_7944.jpeg' });
+        n.onclick = () => { window.focus(); n.close(); };
       } catch (_) {}
     }
 
@@ -807,6 +911,43 @@
           <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
         </svg>
       `;
+    }
+
+    // AUTH & LIVE USERNAME VALIDATION (NO SPACES, TAKEN CHECK)
+    function handleUsernameInput(inputEl) {
+      const cleaned = inputEl.value.replace(/\s+/g, '').replace(/^@+/, '').toLowerCase();
+      inputEl.value = cleaned;
+      const statusEl = document.getElementById('username-status');
+      state.usernameIsAvailable = null;
+
+      if (state.usernameCheckTimer) clearTimeout(state.usernameCheckTimer);
+
+      if (!cleaned) {
+        statusEl.textContent = '';
+        return;
+      }
+      if (cleaned.length < 2) {
+        statusEl.className = 'text-[11px] font-medium text-amber-400';
+        statusEl.textContent = 'Min 2 characters';
+        return;
+      }
+
+      statusEl.className = 'text-[11px] font-medium text-slate-400';
+      statusEl.textContent = 'Checking...';
+
+      state.usernameCheckTimer = setTimeout(async () => {
+        const { data, error } = await sb.rpc('check_username_available', { desired_username: cleaned });
+        if (inputEl.value !== cleaned) return;
+        if (!error && data === true) {
+          state.usernameIsAvailable = true;
+          statusEl.className = 'text-[11px] font-semibold text-emerald-400';
+          statusEl.textContent = '✓ Available';
+        } else {
+          state.usernameIsAvailable = false;
+          statusEl.className = 'text-[11px] font-semibold text-rose-400';
+          statusEl.textContent = '✕ Taken already';
+        }
+      }, 300);
     }
 
     function switchAuthMode(mode) {
@@ -837,25 +978,33 @@
       try {
         if (state.authMode === 'signup') {
           const displayName = document.getElementById('auth-name').value.trim() || 'Pulse User';
-          const handle = document.getElementById('auth-handle').value.trim().replace(/^@+/, '').toLowerCase() || ('user_' + Math.floor(1000 + Math.random() * 9000));
+          const handle = document.getElementById('auth-handle').value.replace(/\s+/g, '').replace(/^@+/, '').toLowerCase();
           const gender = document.getElementById('auth-gender').value;
           const avatar = document.getElementById('auth-avatar').value.trim() || getRandomEmojiDp();
-          const phoneNumber = document.getElementById('auth-phone').value.trim();
 
-          if (!phoneNumber) throw new Error('Please enter a phone number.');
+          if (!handle || handle.length < 2) throw new Error('Please choose a username (at least 2 characters, no spaces).');
+          if (state.usernameIsAvailable === false) throw new Error('That username is taken already. Please pick another.');
+
+          const { data: avail } = await sb.rpc('check_username_available', { desired_username: handle });
+          if (avail === false) {
+            state.usernameIsAvailable = false;
+            throw new Error('That username is taken already. Please pick another.');
+          }
+
+          const internalPhoneId = '+0' + String(Math.abs(hashCode(handle + Date.now()))).padStart(10, '0').slice(0, 10);
 
           const { data, error } = await sb.auth.signUp({
             email,
             password,
             options: {
               emailRedirectTo: window.location.href,
-              data: { display_name: displayName, handle, gender, avatar, phone_number: phoneNumber }
+              data: { display_name: displayName, handle, gender, avatar, phone_number: internalPhoneId }
             }
           });
           if (error) throw error;
           if (!data.session) {
             errEl.className = 'text-xs text-emerald-400';
-            errEl.textContent = 'Confirmation email sent! Check your inbox (or spam), tap the confirmation link, then switch to Log In.';
+            errEl.textContent = 'Confirmation email sent! Check your inbox, tap the link, then switch to Log In.';
             errEl.classList.remove('hidden');
             btn.disabled = false;
             return;
@@ -904,8 +1053,8 @@
       if (existing) return existing;
 
       const meta = user.user_metadata || {};
-      const fallbackPhone = meta.phone_number || ('+1' + String(Math.abs(hashCode(user.id))).padStart(10, '0').slice(0, 10));
-      const fallbackHandle = (meta.handle || ('user_' + user.id.slice(0, 8))).replace(/^@+/, '').toLowerCase();
+      const fallbackPhone = meta.phone_number || ('+0' + String(Math.abs(hashCode(user.id))).padStart(10, '0').slice(0, 10));
+      const fallbackHandle = (meta.handle || ('user_' + user.id.slice(0, 8))).replace(/\s+/g, '').replace(/^@+/, '').toLowerCase();
       const uniqueEmoji = meta.avatar || getUniqueEmojiForUser(user.id);
 
       const { data: created } = await sb
@@ -946,7 +1095,6 @@
       }
     }
 
-    // 6.5-MINUTE AUTO-REFRESH LOOP (PAUSES WHILE TYPING/COMMENTING)
     function startAutoRefreshLoop(myId) {
       if (state.pollTimer) clearInterval(state.pollTimer);
       state.pollTimer = setInterval(() => {
@@ -1005,6 +1153,8 @@
 
       updateHeaderIdentity();
       updateBadges();
+      renderTrendingHashtags();
+      renderWhoToChatWith();
       renderChatList();
       renderActiveThread();
       renderFeed();
@@ -1013,7 +1163,6 @@
       if (!document.getElementById('alerts-modal').classList.contains('hidden')) renderAlertsModal();
     }
 
-    // IN-APP TOAST + PHONE POPUP NOTIFICATIONS ENGINE
     function detectNewActivityAndNotify(myId) {
       const currentMsgIds = new Set(state.messages.map(m => m.id));
       const currentIntIds = new Set(state.interactions.map(i => i.id));
@@ -1029,8 +1178,12 @@
         if (newIncomingDms.length > 0) {
           const latest = newIncomingDms[newIncomingDms.length - 1];
           const sender = getProfile(latest.sender_id);
-          const bodyText = latest.content || '📷 Sent a photo';
-          if (state.activeChatUserId !== sender.id) {
+          const mediaLabel = latest.media_type === 'audio'
+            ? '🎤 Voice note'
+            : (latest.media_type === 'video' ? '🎥 Video' : (latest.media_url ? '📷 Photo' : (latest.shared_post_id ? '⚡ Shared a Pulse' : '')));
+          const bodyText = latest.content || mediaLabel || 'New message';
+
+          if (state.activeChatUserId !== sender.id || document.visibilityState !== 'visible') {
             showToast(
               '💬',
               `New message from ${sender.display_name}`,
@@ -1111,13 +1264,14 @@
       state.messages.forEach(m => {
         if (m.receiver_id === myId && m.sender_id !== myId && !iBlockedThem(m.sender_id)) {
           const sender = getProfile(m.sender_id);
+          const preview = m.content || (m.media_type === 'audio' ? '🎤 Voice Note' : (m.media_type === 'video' ? '🎥 Video' : (m.media_url ? '📷 Photo' : '⚡ Shared a Pulse')));
           items.push({
             id: 'dm_' + m.id,
             time: new Date(m.created_at).getTime(),
             created_at: m.created_at,
             actor: sender,
             icon: '💬',
-            text: `sent you a message: "${m.content || '📷 Photo'}"`,
+            text: `sent you: "${preview}"`,
             action: () => {
               closeAlertsModal();
               openChatWith(sender.id, iAddedThem(sender.id) ? 'contact' : 'feed');
@@ -1130,15 +1284,15 @@
         if (i.user_id !== myId && myPostsMap.has(i.post_id) && !iBlockedThem(i.user_id)) {
           const actor = getProfile(i.user_id);
           const post = myPostsMap.get(i.post_id);
-          const snippet = (post.content || '').slice(0, 42);
+          const snippet = (post.content || 'your media Pulse').slice(0, 40);
           let icon = '♥';
-          let text = `liked your Pulse "${snippet}"`;
+          let text = `liked "${snippet}"`;
           if (i.type === 'repost') {
             icon = '↻';
-            text = `reposted your Pulse "${snippet}"`;
+            text = `reposted "${snippet}"`;
           } else if (i.type === 'comment') {
             icon = '💬';
-            text = `commented "${i.comment_text || ''}" on your Pulse`;
+            text = `commented "${i.comment_text || ''}"`;
           }
           items.push({
             id: 'int_' + i.id,
@@ -1216,7 +1370,7 @@
       window._currentAlerts = alerts;
 
       if (alerts.length === 0) {
-        body.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No notifications yet. When you get a new message, like, comment, or repost, it shows up here.</div>`;
+        body.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No notifications yet.</div>`;
         return;
       }
 
@@ -1306,6 +1460,440 @@
       document.getElementById('header-admin-btn').classList.toggle('hidden', !isAdmin);
     }
 
+    // TRENDING #HASHTAGS & "WHO TO CHAT WITH" BAR
+    function renderTrendingHashtags() {
+      const bar = document.getElementById('trending-hashtags-bar');
+      if (!bar) return;
+      const counts = new Map();
+      state.posts.forEach(p => {
+        const matches = (p.content || '').match(/#[a-zA-Z0-9_]+/g) || [];
+        matches.forEach(tag => {
+          const lower = tag.toLowerCase();
+          counts.set(lower, (counts.get(lower) || 0) + 1);
+        });
+      });
+
+      const topTags = Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+
+      if (topTags.length === 0) {
+        bar.innerHTML = `<span class="text-[11px] text-slate-400">Tip: Add <span class="text-emerald-400 font-mono">#hashtags</span> to trend here</span>`;
+        return;
+      }
+
+      bar.innerHTML = `
+        <span class="text-[10px] font-mono uppercase text-slate-400 shrink-0">Trending:</span>
+        ${topTags.map(([tag, count]) => `
+          <button type="button" onclick="filterByHashtag('${escapeHtml(tag)}')" class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-[11px] font-medium shrink-0 transition">
+            ${escapeHtml(tag)} <span class="text-[10px] opacity-70">${count}</span>
+          </button>
+        `).join('')}
+      `;
+    }
+
+    function renderWhoToChatWith() {
+      const bar = document.getElementById('who-to-chat-bar');
+      if (!bar || !state.me) return;
+
+      const candidates = state.profiles
+        .filter(p => p.id !== state.me.id && !iBlockedThem(p.id) && !theyBlockedMe(p.id))
+        .slice(0, 8);
+
+      if (candidates.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      bar.innerHTML = `
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Who to chat with</span>
+          <button type="button" onclick="openFindUserModal()" class="text-[11px] text-emerald-400 hover:underline font-medium">Search @username</button>
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          ${candidates.map(u => {
+            const added = iAddedThem(u.id);
+            const online = state.onlineUsers.has(u.id);
+            return `
+              <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-800 shrink-0">
+                <button type="button" onclick="openProfileDrawer('${u.id}')" class="relative w-7 h-7 rounded-full bg-obsidian-800 flex items-center justify-center text-sm overflow-hidden shrink-0">
+                  ${renderAvatarContent(u)}
+                  ${online ? '<span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-obsidian-900"></span>' : ''}
+                </button>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold truncate max-w-[90px] flex items-center gap-0.5">${escapeHtml(u.display_name)} ${renderVerifiedBadge(u.verified_tier)}</p>
+                  <p class="text-[10px] text-slate-400 truncate max-w-[90px]">@${escapeHtml(u.handle)}</p>
+                </div>
+                <button type="button" onclick="openChatWith('${u.id}', '${added ? 'contact' : 'feed'}')" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-[10px] font-semibold">
+                  Chat
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // FULLSCREEN MEDIA LIGHTBOX (VIEW & SAVE)
+    function openMediaLightbox(url, type = 'image', title = 'Media') {
+      state.lightboxUrl = url;
+      state.lightboxType = type;
+      const box = document.getElementById('media-lightbox');
+      const img = document.getElementById('lightbox-img');
+      const vid = document.getElementById('lightbox-video');
+      document.getElementById('lightbox-title').textContent = title;
+
+      if (type === 'video') {
+        img.classList.add('hidden');
+        vid.src = url;
+        vid.classList.remove('hidden');
+      } else {
+        vid.pause();
+        vid.classList.add('hidden');
+        img.src = url;
+        img.classList.remove('hidden');
+      }
+      box.classList.remove('hidden');
+    }
+
+    function closeMediaLightbox() {
+      const box = document.getElementById('media-lightbox');
+      const vid = document.getElementById('lightbox-video');
+      vid.pause();
+      vid.src = '';
+      box.classList.add('hidden');
+    }
+
+    async function downloadLightboxMedia() {
+      if (!state.lightboxUrl) return;
+      const btn = document.getElementById('lightbox-save-btn');
+      btn.textContent = 'Saving...';
+      try {
+        const res = await fetch(state.lightboxUrl);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        const ext = state.lightboxType === 'video' ? 'mp4' : 'jpg';
+        a.download = `pulsechat_${Date.now()}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        showToast('⬇', 'Saved', 'Media downloaded to your device.');
+      } catch (_) {
+        window.open(state.lightboxUrl, '_blank');
+      } finally {
+        btn.innerHTML = '<span>⬇ Save</span>';
+      }
+    }
+
+    // MEDIA UPLOAD HELPER (IMAGES, VIDEOS, AUDIO VOICE NOTES)
+    async function uploadMediaFile(file, forcedExt = null) {
+      if (!file || !state.me) return null;
+      const ext = forcedExt || (file.name?.split('.').pop() || 'bin').toLowerCase();
+      const path = `${state.me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error } = await sb.storage.from('media').upload(path, file, {
+        upsert: false,
+        contentType: file.type || undefined
+      });
+      if (error) {
+        alert('Upload failed: ' + error.message);
+        return null;
+      }
+      const { data } = sb.storage.from('media').getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
+
+    function handlePostMediaSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/');
+      state.pendingPostFile = file;
+      state.pendingPostMediaType = isVideo ? 'video' : 'image';
+
+      const wrap = document.getElementById('post-media-preview-wrap');
+      const img = document.getElementById('post-image-preview');
+      const vid = document.getElementById('post-video-preview');
+      const url = URL.createObjectURL(file);
+
+      if (isVideo) {
+        img.classList.add('hidden');
+        vid.src = url;
+        vid.classList.remove('hidden');
+      } else {
+        vid.classList.add('hidden');
+        img.src = url;
+        img.classList.remove('hidden');
+      }
+      wrap.classList.remove('hidden');
+    }
+
+    function clearPostMedia() {
+      state.pendingPostFile = null;
+      state.pendingPostMediaType = 'none';
+      document.getElementById('post-media-input').value = '';
+      document.getElementById('post-media-preview-wrap').classList.add('hidden');
+    }
+
+    function handleDmMediaSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/');
+      state.pendingDmFile = file;
+      state.pendingDmMediaType = isVideo ? 'video' : 'image';
+
+      const wrap = document.getElementById('dm-media-preview-wrap');
+      const img = document.getElementById('dm-image-preview');
+      const vid = document.getElementById('dm-video-preview');
+      const url = URL.createObjectURL(file);
+
+      document.getElementById('dm-media-label').textContent = isVideo
+        ? '🎥 Video attached (send as-is or add caption)'
+        : '📷 Photo attached (send as-is or add caption)';
+
+      if (isVideo) {
+        img.classList.add('hidden');
+        vid.src = url;
+        vid.classList.remove('hidden');
+      } else {
+        vid.classList.add('hidden');
+        img.src = url;
+        img.classList.remove('hidden');
+      }
+      wrap.classList.remove('hidden');
+    }
+
+    function clearDmMedia() {
+      state.pendingDmFile = null;
+      state.pendingDmMediaType = 'none';
+      document.getElementById('dm-media-input').value = '';
+      document.getElementById('dm-media-preview-wrap').classList.add('hidden');
+    }
+
+    // VOICE NOTE RECORDER
+    async function toggleVoiceRecording() {
+      if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+        stopAndSendVoiceNote();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        alert('Voice recording is not supported on this browser.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.recordedChunks = [];
+        const recorder = new MediaRecorder(stream);
+        state.mediaRecorder = recorder;
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data.size > 0) state.recordedChunks.push(ev.data);
+        };
+
+        recorder.start();
+        state.voiceSeconds = 0;
+        document.getElementById('voice-timer').textContent = '0:00';
+        document.getElementById('voice-recording-bar').classList.remove('hidden');
+
+        state.voiceTimerInterval = setInterval(() => {
+          state.voiceSeconds += 1;
+          const m = Math.floor(state.voiceSeconds / 60);
+          const s = String(state.voiceSeconds % 60).padStart(2, '0');
+          document.getElementById('voice-timer').textContent = `${m}:${s}`;
+        }, 1000);
+      } catch (err) {
+        alert('Microphone access denied: ' + err.message);
+      }
+    }
+
+    function cleanupVoiceRecorderUI() {
+      if (state.voiceTimerInterval) {
+        clearInterval(state.voiceTimerInterval);
+        state.voiceTimerInterval = null;
+      }
+      document.getElementById('voice-recording-bar').classList.add('hidden');
+      if (state.mediaRecorder) {
+        state.mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      }
+    }
+
+    function cancelVoiceRecording() {
+      if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+        state.mediaRecorder.onstop = null;
+        state.mediaRecorder.stop();
+      }
+      cleanupVoiceRecorderUI();
+      state.mediaRecorder = null;
+      state.recordedChunks = [];
+    }
+
+    async function stopAndSendVoiceNote() {
+      if (!state.mediaRecorder || state.mediaRecorder.state !== 'recording') return;
+      const recorder = state.mediaRecorder;
+      recorder.onstop = async () => {
+        cleanupVoiceRecorderUI();
+        const blob = new Blob(state.recordedChunks, { type: recorder.mimeType || 'audio/webm' });
+        state.mediaRecorder = null;
+        state.recordedChunks = [];
+        if (blob.size < 200 || !state.me || !state.activeChatUserId) return;
+
+        const audioUrl = await uploadMediaFile(blob, 'webm');
+        if (!audioUrl) return;
+
+        const fromFeed = !iAddedThem(state.activeChatUserId) && state.chatSource === 'feed';
+        const replyId = state.replyToMessage?.id || null;
+        clearReplyQuote();
+
+        const { error } = await sb.from('messages').insert({
+          sender_id: state.me.id,
+          receiver_id: state.activeChatUserId,
+          content: '',
+          media_url: audioUrl,
+          media_type: 'audio',
+          reply_to_id: replyId,
+          from_feed: fromFeed
+        });
+
+        if (error) alert('Voice note failed: ' + error.message);
+        else {
+          await refreshAllData(state.me.id, true);
+          scrollThreadToBottom();
+        }
+      };
+      recorder.stop();
+    }
+
+    // POLL BUILDER & VOTING
+    function togglePollBuilder(forceState = null) {
+      const wrap = document.getElementById('poll-builder-wrap');
+      const show = forceState !== null ? forceState : wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden', !show);
+      if (!show) {
+        ['poll-opt-1', 'poll-opt-2', 'poll-opt-3', 'poll-opt-4'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+      }
+    }
+
+    async function voteOnPulsePoll(postId, optionIdx) {
+      if (!state.me) return;
+      const { error } = await sb.rpc('vote_pulse_poll', {
+        target_post_id: postId,
+        option_idx: optionIdx
+      });
+      if (error) {
+        alert('Could not record vote: ' + error.message);
+        return;
+      }
+      await refreshAllData(state.me.id, true);
+    }
+
+    // SHARE A PULSE STRAIGHT INTO A DM
+    function openShareDmModal(postId) {
+      state.sharingPostId = postId;
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      const author = getProfile(post.author_id);
+      document.getElementById('share-dm-preview').textContent = `@${author.handle}: ${post.content || (post.media_type === 'video' ? '🎥 Video Pulse' : '📷 Photo Pulse')}`;
+      document.getElementById('share-dm-search').value = '';
+      document.getElementById('share-dm-modal').classList.remove('hidden');
+      renderShareDmUsers();
+    }
+
+    function closeShareDmModal() {
+      state.sharingPostId = null;
+      document.getElementById('share-dm-modal').classList.add('hidden');
+    }
+
+    function renderShareDmUsers() {
+      const container = document.getElementById('share-dm-users');
+      const q = (document.getElementById('share-dm-search').value || '').trim().toLowerCase();
+      const users = state.profiles
+        .filter(u => u.id !== state.me.id && !iBlockedThem(u.id) && !theyBlockedMe(u.id))
+        .filter(u => !q || u.display_name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q));
+
+      if (users.length === 0) {
+        container.innerHTML = `<p class="p-4 text-center text-xs text-slate-400">No users found.</p>`;
+        return;
+      }
+
+      container.innerHTML = users.map(u => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-obsidian-800 flex items-center justify-center text-sm overflow-hidden shrink-0">${renderAvatarContent(u)}</div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold truncate">${escapeHtml(u.display_name)}</p>
+              <p class="text-[11px] text-slate-400 truncate">@${escapeHtml(u.handle)}</p>
+            </div>
+          </div>
+          <button type="button" onclick="sendSharedPulseToUser('${u.id}')" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold shrink-0">
+            Send
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function sendSharedPulseToUser(targetUserId) {
+      if (!state.me || !state.sharingPostId) return;
+      const postId = state.sharingPostId;
+      const fromFeed = !iAddedThem(targetUserId);
+
+      const { error } = await sb.from('messages').insert({
+        sender_id: state.me.id,
+        receiver_id: targetUserId,
+        content: '',
+        shared_post_id: postId,
+        from_feed: fromFeed
+      });
+
+      if (error) {
+        alert('Could not send Pulse: ' + error.message);
+        return;
+      }
+
+      closeShareDmModal();
+      showToast('↗', 'Sent via DM', 'Pulse shared directly to chat.');
+      await openChatWith(targetUserId, fromFeed ? 'feed' : 'contact');
+    }
+
+    // MESSAGE REACTIONS & QUOTE-REPLY
+    function setReplyQuote(msgId) {
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      state.replyToMessage = msg;
+      const sender = getProfile(msg.sender_id);
+      document.getElementById('reply-quote-author').textContent = `Replying to ${sender.display_name}`;
+      document.getElementById('reply-quote-text').textContent =
+        msg.content || (msg.media_type === 'audio' ? '🎤 Voice Note' : (msg.media_type === 'video' ? '🎥 Video' : (msg.media_url ? '📷 Photo' : '⚡ Shared Pulse')));
+      document.getElementById('reply-quote-bar').classList.remove('hidden');
+      document.getElementById('message-input').focus();
+    }
+
+    function clearReplyQuote() {
+      state.replyToMessage = null;
+      document.getElementById('reply-quote-bar').classList.add('hidden');
+    }
+
+    function toggleReactionPicker(msgId) {
+      state.openReactionPickerMsgId = state.openReactionPickerMsgId === msgId ? null : msgId;
+      renderActiveThread();
+    }
+
+    async function toggleMessageReaction(msgId, emoji) {
+      state.openReactionPickerMsgId = null;
+      const { error } = await sb.rpc('toggle_message_reaction', {
+        target_msg_id: msgId,
+        emoji
+      });
+      if (error) {
+        alert('Reaction failed: ' + error.message);
+        return;
+      }
+      await refreshAllData(state.me.id, true);
+    }
+
     // ADMIN PANEL
     function openAdminModal() {
       if (!state.me?.is_admin) return;
@@ -1341,16 +1929,6 @@
       const totalInteractions = state.interactions.length;
       const onlineCount = state.onlineUsers.size;
 
-      const days = [];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(Date.now() - i * 86400000);
-        const key = d.toISOString().slice(0, 10);
-        const label = d.toLocaleDateString([], { weekday: 'short' });
-        const count = state.profiles.filter(p => (p.created_at || '').slice(0, 10) === key).length;
-        days.push({ label, count });
-      }
-      const maxDay = Math.max(1, ...days.map(d => d.count));
-
       const searchVal = (document.getElementById('admin-user-search')?.value || '').toLowerCase();
       const filteredUsers = state.profiles.filter(u =>
         !searchVal ||
@@ -1383,28 +1961,12 @@
               <p class="text-[11px] text-sky-400 mt-0.5">${verifiedGray} gray • ${verifiedBlue} blue</p>
             </div>
           </div>
-
-          <div class="mt-3 p-4 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-800">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold">7-Day User Signups</span>
-              <span class="text-[11px] font-mono text-slate-400">Last 7 days</span>
-            </div>
-            <div class="grid grid-cols-7 gap-2 items-end h-20 pt-2">
-              ${days.map(d => `
-                <div class="flex flex-col items-center gap-1 h-full justify-end">
-                  <span class="text-[10px] font-mono text-slate-400">${d.count}</span>
-                  <div class="w-full rounded-t-md bg-emerald-500/80" style="height: ${Math.max(10, Math.round((d.count / maxDay) * 100))}%"></div>
-                  <span class="text-[10px] text-slate-400">${d.label}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
             <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400">Manage Verification Badges</h4>
-            <input id="admin-user-search" value="${escapeHtml(searchVal)}" oninput="renderAdminModal()" type="text" placeholder="Filter users..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none" />
+            <input id="admin-user-search" value="${escapeHtml(searchVal)}" oninput="renderAdminModal()" type="text" placeholder="Filter @username..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-xs focus:outline-none" />
           </div>
           <div class="divide-y divide-slate-200 dark:divide-obsidian-800 border border-slate-200 dark:border-obsidian-800 rounded-2xl overflow-hidden">
             ${filteredUsers.map(u => `
@@ -1420,15 +1982,9 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="adminSetBadge('${u.id}', 'none')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium ${u.verified_tier === 'none' ? 'bg-slate-600 text-white' : 'bg-obsidian-850 text-slate-400 hover:text-white'}">
-                    None
-                  </button>
-                  <button onclick="adminSetBadge('${u.id}', 'blue')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${u.verified_tier === 'blue' ? 'bg-sky-500 text-white' : 'bg-sky-500/15 text-sky-400 hover:bg-sky-500/25'}">
-                    Blue
-                  </button>
-                  <button onclick="adminSetBadge('${u.id}', 'gray')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${u.verified_tier === 'gray' ? 'bg-slate-400 text-slate-950' : 'bg-slate-400/15 text-slate-300 hover:bg-slate-400/25'}">
-                    Gray
-                  </button>
+                  <button onclick="adminSetBadge('${u.id}', 'none')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium ${u.verified_tier === 'none' ? 'bg-slate-600 text-white' : 'bg-obsidian-850 text-slate-400 hover:text-white'}">None</button>
+                  <button onclick="adminSetBadge('${u.id}', 'blue')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${u.verified_tier === 'blue' ? 'bg-sky-500 text-white' : 'bg-sky-500/15 text-sky-400 hover:bg-sky-500/25'}">Blue</button>
+                  <button onclick="adminSetBadge('${u.id}', 'gray')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${u.verified_tier === 'gray' ? 'bg-slate-400 text-slate-950' : 'bg-slate-400/15 text-slate-300 hover:bg-slate-400/25'}">Gray</button>
                 </div>
               </div>
             `).join('')}
@@ -1437,49 +1993,7 @@
       `;
     }
 
-    // IMAGE UPLOAD HELPER
-    async function uploadMediaFile(file) {
-      if (!file || !state.me) return null;
-      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-      const path = `${state.me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-      const { error } = await sb.storage.from('media').upload(path, file, { upsert: false });
-      if (error) {
-        alert('Photo upload failed: ' + error.message);
-        return null;
-      }
-      const { data } = sb.storage.from('media').getPublicUrl(path);
-      return data?.publicUrl || null;
-    }
-
-    function handlePostImageSelect(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      state.pendingPostFile = file;
-      document.getElementById('post-image-preview').src = URL.createObjectURL(file);
-      document.getElementById('post-image-preview-wrap').classList.remove('hidden');
-    }
-
-    function clearPostImage() {
-      state.pendingPostFile = null;
-      document.getElementById('post-image-input').value = '';
-      document.getElementById('post-image-preview-wrap').classList.add('hidden');
-    }
-
-    function handleDmImageSelect(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      state.pendingDmFile = file;
-      document.getElementById('dm-image-preview').src = URL.createObjectURL(file);
-      document.getElementById('dm-image-preview-wrap').classList.remove('hidden');
-    }
-
-    function clearDmImage() {
-      state.pendingDmFile = null;
-      document.getElementById('dm-image-input').value = '';
-      document.getElementById('dm-image-preview-wrap').classList.add('hidden');
-    }
-
-    // EDIT PROFILE & CUSTOM PROFILE PHOTO
+    // EDIT PROFILE
     function openEditProfileModal() {
       if (!state.me) return;
       state.pendingAvatarFile = null;
@@ -1490,7 +2004,6 @@
       document.getElementById('edit-name').value = state.me.display_name || '';
       document.getElementById('edit-gender').value = state.me.gender || 'Prefer not to say';
       document.getElementById('edit-avatar').value = hasCustomPhoto ? getUniqueEmojiForUser(state.me.id) : (currentVal || '😎');
-      document.getElementById('edit-phone').value = state.me.phone_number || '';
       document.getElementById('edit-about').value = state.me.about || '';
       document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(state.me);
       document.getElementById('remove-photo-btn').classList.toggle('hidden', !hasCustomPhoto);
@@ -1545,7 +2058,6 @@
           display_name: document.getElementById('edit-name').value.trim(),
           gender: document.getElementById('edit-gender').value,
           avatar: finalAvatar,
-          phone_number: document.getElementById('edit-phone').value.trim(),
           about: document.getElementById('edit-about').value.trim()
         })
         .eq('id', state.me.id);
@@ -1563,7 +2075,7 @@
       setTimeout(closeEditProfileModal, 500);
     }
 
-    // CONTACTS, BLOCKING, MUTING & PRIVACY
+    // FOLLOWING, BLOCKING, MUTING & USERNAME-ONLY DISCOVERY
     function getProfile(userId) {
       return state.profiles.find(p => p.id === userId) || {
         id: userId,
@@ -1573,8 +2085,7 @@
         about: '',
         gender: 'Prefer not to say',
         verified_tier: 'none',
-        is_admin: false,
-        phone_number: null
+        is_admin: false
       };
     }
 
@@ -1631,48 +2142,54 @@
       ).length;
     }
 
-    async function addContactById(otherId) {
+    async function addFriendById(otherId) {
       if (!state.me || !otherId || otherId === state.me.id || iAddedThem(otherId)) return;
       const { error } = await sb.from('contacts').insert({ user_id: state.me.id, contact_id: otherId });
       if (error) {
-        alert('Could not add contact: ' + error.message);
+        alert('Could not follow user: ' + error.message);
         return;
       }
       state.chatSource = 'contact';
       await refreshAllData(state.me.id, true);
     }
 
-    function openAddContactModal() {
-      document.getElementById('contact-lookup-input').value = '';
-      document.getElementById('add-contact-modal').classList.remove('hidden');
-      document.getElementById('contact-lookup-msg').classList.add('hidden');
+    function openFindUserModal() {
+      document.getElementById('username-lookup-input').value = '';
+      document.getElementById('find-user-modal').classList.remove('hidden');
+      document.getElementById('username-lookup-msg').classList.add('hidden');
     }
 
-    function closeAddContactModal() {
-      document.getElementById('add-contact-modal').classList.add('hidden');
+    function closeFindUserModal() {
+      document.getElementById('find-user-modal').classList.add('hidden');
     }
 
-    async function handleAddContactByQuery(e) {
+    async function handleFindUserByUsername(e) {
       e.preventDefault();
-      const raw = document.getElementById('contact-lookup-input').value.trim();
-      const msgEl = document.getElementById('contact-lookup-msg');
+      const raw = document.getElementById('username-lookup-input').value.replace(/\s+/g, '').replace(/^@+/, '').toLowerCase();
+      const msgEl = document.getElementById('username-lookup-msg');
       msgEl.classList.remove('hidden');
 
-      const { data, error } = await sb.rpc('find_user_for_contact', { lookup_query: raw });
+      const { data, error } = await sb.rpc('find_user_by_username', { lookup_username: raw });
       if (error || !data || data.length === 0) {
         msgEl.className = 'text-xs text-rose-400';
-        msgEl.textContent = 'No user found with that handle or phone number.';
+        msgEl.textContent = `No user found with @${raw}.`;
         return;
       }
 
       const match = data[0];
-      await addContactById(match.id);
+      if (match.id === state.me?.id) {
+        msgEl.className = 'text-xs text-amber-400';
+        msgEl.textContent = 'That is your own username!';
+        return;
+      }
+
+      await addFriendById(match.id);
       msgEl.className = 'text-xs text-emerald-400';
-      msgEl.textContent = `Added ${match.display_name} (@${match.handle})!`;
+      msgEl.textContent = `Found @${match.handle}! Opening chat...`;
       setTimeout(() => {
-        closeAddContactModal();
+        closeFindUserModal();
         openChatWith(match.id, 'contact');
-      }, 500);
+      }, 450);
     }
 
     // READ RECEIPTS & DELETE MESSAGE
@@ -1698,10 +2215,10 @@
       else await refreshAllData(state.me.id, true);
     }
 
-    // CHATS (SORTED WITH NEWEST DM ALWAYS AT THE TOP)
+    // CHATS LIST
     function setChatFilter(filter) {
       state.chatFilter = filter;
-      ['all', 'contacts', 'feed_chats'].forEach(f => {
+      ['all', 'friends', 'feed_chats'].forEach(f => {
         const el = document.getElementById('filter-' + f);
         el.className = f === filter
           ? 'px-3 py-1 rounded-full bg-emerald-500 text-white'
@@ -1713,7 +2230,7 @@
     function renderChatList() {
       const container = document.getElementById('chat-list-container');
       if (!state.me) return;
-      const q = document.getElementById('chat-search').value.trim().toLowerCase();
+      const q = document.getElementById('chat-search').value.trim().replace(/^@+/, '').toLowerCase();
 
       const relevantIds = new Set();
       state.contacts.forEach(c => {
@@ -1736,7 +2253,7 @@
         );
       }
 
-      if (state.chatFilter === 'contacts') {
+      if (state.chatFilter === 'friends') {
         users = users.filter(u => iAddedThem(u.id) || theyAddedMe(u.id));
       } else if (state.chatFilter === 'feed_chats') {
         users = users.filter(u => !iAddedThem(u.id) && state.messages.some(m =>
@@ -1756,7 +2273,7 @@
       }).sort((a, b) => b.latestTime - a.latestTime);
 
       if (enriched.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No chats yet. Tap <b>+ Contact</b> to add a friend by phone/handle, or message someone from the <b>Public Pulse</b> feed.</div>`;
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No active chats yet. Tap <b>@ Find User</b> at the top to search anyone by username.</div>`;
         return;
       }
 
@@ -1770,10 +2287,14 @@
         const active = state.activeChatUserId === u.id;
         const src = added ? 'contact' : 'feed';
 
+        const mediaDesc = lastMsg?.media_type === 'audio'
+          ? '🎤 Voice Note'
+          : (lastMsg?.media_type === 'video' ? '🎥 Video' : (lastMsg?.media_url ? '📷 Photo' : (lastMsg?.shared_post_id ? '⚡ Shared Pulse' : '')));
+
         const previewText = typing
           ? '<span class="text-emerald-400 font-medium">typing...</span>'
           : (lastMsg
-              ? escapeHtml(lastMsg.content || (lastMsg.media_url ? '📷 Photo' : ''))
+              ? escapeHtml(lastMsg.content || mediaDesc)
               : '@' + escapeHtml(u.handle));
 
         return `
@@ -1811,6 +2332,7 @@
     async function openChatWith(userId, source = 'contact') {
       state.activeChatUserId = userId;
       state.chatSource = source;
+      clearReplyQuote();
       await markThreadAsRead(userId);
       renderChatList();
       renderActiveThread();
@@ -1834,9 +2356,7 @@
     function scrollThreadToBottom() {
       const msgContainer = document.getElementById('messages-container');
       if (msgContainer) {
-        setTimeout(() => {
-          msgContainer.scrollTop = msgContainer.scrollHeight;
-        }, 60);
+        setTimeout(() => { msgContainer.scrollTop = msgContainer.scrollHeight; }, 60);
       }
     }
 
@@ -1869,16 +2389,14 @@
       document.getElementById('thread-name').textContent = other.display_name;
       document.getElementById('thread-verified').innerHTML = renderVerifiedBadge(other.verified_tier);
 
-      const statusPart = typing ? 'typing...' : (online ? 'Online' : '@' + other.handle);
-      const phonePart = mutual && other.phone_number ? ' • ' + other.phone_number : '';
-      document.getElementById('thread-sub').textContent = statusPart + phonePart;
+      document.getElementById('thread-sub').textContent = typing ? 'typing...' : (online ? `Online • @${other.handle}` : `@${other.handle}`);
 
       const badge = document.getElementById('thread-badge');
       if (blockedByMe) {
         badge.textContent = 'Blocked';
         badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-rose-500/15 text-rose-400';
       } else if (iAdded) {
-        badge.textContent = mutual ? 'Mutual' : 'Contact';
+        badge.textContent = mutual ? 'Mutual' : 'Following';
         badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-400';
       } else {
         badge.textContent = 'From Feed';
@@ -1896,35 +2414,30 @@
 
       if (blockedByMe) {
         banner.classList.remove('hidden');
-        bannerText.textContent = `You blocked ${other.display_name}. Unblock to send or receive messages.`;
+        bannerText.textContent = `You blocked ${other.display_name}. Unblock to chat.`;
         input.disabled = true;
         sendBtn.disabled = true;
-        input.placeholder = 'User is blocked...';
       } else if (blockedByThem) {
         banner.classList.remove('hidden');
-        bannerText.textContent = `You cannot send messages to ${other.display_name}.`;
+        bannerText.textContent = `You cannot message ${other.display_name}.`;
         input.disabled = true;
         sendBtn.disabled = true;
-        input.placeholder = 'Messaging unavailable...';
       } else if (isFeedLimited) {
         banner.classList.remove('hidden');
         const remaining = Math.max(0, 2 - feedSentCount);
         if (remaining > 0) {
-          bannerText.textContent = `Live Feed chat: ${remaining} message${remaining === 1 ? '' : 's'} left. Add as contact for unlimited messages.`;
+          bannerText.textContent = `Feed DM: ${remaining} message${remaining === 1 ? '' : 's'} left. Tap "+ Follow" for unlimited chat.`;
           input.disabled = false;
           sendBtn.disabled = false;
-          input.placeholder = `Message (${remaining} left)...`;
         } else {
-          bannerText.textContent = `2-message limit reached. Tap "+ Contact" to keep chatting.`;
+          bannerText.textContent = `2-message limit reached. Tap "+ Follow" to keep chatting.`;
           input.disabled = true;
           sendBtn.disabled = true;
-          input.placeholder = 'Add Contact to continue...';
         }
       } else {
         banner.classList.add('hidden');
         input.disabled = false;
         sendBtn.disabled = false;
-        input.placeholder = 'Type a message...';
       }
 
       const msgs = state.messages.filter(m =>
@@ -1934,28 +2447,107 @@
 
       const msgContainer = document.getElementById('messages-container');
       const wasAtBottom = msgContainer.scrollHeight - msgContainer.scrollTop - msgContainer.clientHeight < 100;
+      const quickEmojis = ['❤️', '😂', '🔥', '👍', '😮'];
 
       msgContainer.innerHTML = msgs.map(m => {
         const mine = m.sender_id === state.me.id;
         const receipt = mine ? (m.read_at ? '✓✓' : '✓') : '';
+        const mediaType = m.media_type || (m.media_url ? 'image' : 'none');
+
+        // Quote-replied message
+        const quoted = m.reply_to_id ? state.messages.find(x => x.id === m.reply_to_id) : null;
+        const quotedAuthor = quoted ? getProfile(quoted.sender_id) : null;
+
+        // Shared Pulse card inside DM
+        const sharedPost = m.shared_post_id ? state.posts.find(p => p.id === m.shared_post_id) : null;
+        const sharedAuthor = sharedPost ? getProfile(sharedPost.author_id) : null;
+
+        // Emoji reactions
+        const reactionsObj = m.reactions || {};
+        const reactionBadges = Object.entries(reactionsObj)
+          .filter(([, users]) => Array.isArray(users) && users.length > 0)
+          .map(([emoji, users]) => {
+            const iReacted = users.includes(state.me.id);
+            return `<button type="button" onclick="toggleMessageReaction('${m.id}', '${emoji}')" class="px-1.5 py-0.5 rounded-full text-[11px] border ${iReacted ? 'bg-emerald-500/20 border-emerald-400 text-white' : 'bg-obsidian-900/90 border-obsidian-700 text-slate-300'}">${emoji} ${users.length}</button>`;
+          }).join('');
+
         return `
-          <div class="group flex ${mine ? 'justify-end' : 'justify-start'} items-end gap-1.5">
-            ${mine ? `
-              <button onclick="deleteMessage('${m.id}')" title="Delete message" class="opacity-0 group-hover:opacity-100 text-[11px] text-slate-400 hover:text-rose-400 transition px-1">
-                🗑
-              </button>
-            ` : ''}
-            <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-sm shadow-xs ${
-              mine
-                ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-br-sm'
-                : 'bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 rounded-bl-sm'
-            }">
-              ${m.media_url ? `<img src="${escapeHtml(m.media_url)}" class="max-h-56 rounded-xl mb-1.5 object-cover" />` : ''}
-              ${m.content ? `<p class="leading-relaxed break-words">${escapeHtml(m.content)}</p>` : ''}
-              <p class="text-[10px] font-mono mt-1 text-right ${mine ? 'text-emerald-100' : 'text-slate-400'}">
-                ${formatTime(m.created_at)} ${receipt}
-              </p>
+          <div
+            ontouchstart="state.touchStartX = event.touches[0].clientX"
+            ontouchend="if (event.changedTouches[0].clientX - state.touchStartX > 65) setReplyQuote('${m.id}')"
+            class="group flex flex-col ${mine ? 'items-end' : 'items-start'}"
+          >
+            <div class="flex ${mine ? 'justify-end' : 'justify-start'} items-end gap-1.5 max-w-full">
+              ${mine ? `
+                <div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
+                  <button type="button" onclick="setReplyQuote('${m.id}')" title="Reply" class="text-xs text-slate-400 hover:text-emerald-400 px-1">↩</button>
+                  <button type="button" onclick="toggleReactionPicker('${m.id}')" title="React" class="text-xs text-slate-400 hover:text-amber-400 px-1">😊</button>
+                  <button type="button" onclick="deleteMessage('${m.id}')" title="Delete" class="text-[11px] text-slate-400 hover:text-rose-400 px-1">🗑</button>
+                </div>
+              ` : ''}
+
+              <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-sm shadow-xs ${
+                mine
+                  ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-br-sm'
+                  : 'bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 rounded-bl-sm'
+              }">
+                ${quoted ? `
+                  <div class="mb-1.5 px-2.5 py-1 rounded-lg bg-black/20 border-l-2 border-white/60 text-[11px]">
+                    <p class="font-semibold opacity-90">${escapeHtml(quotedAuthor?.display_name || 'User')}</p>
+                    <p class="truncate opacity-80">${escapeHtml(quoted.content || (quoted.media_type === 'audio' ? '🎤 Voice Note' : 'Media'))}</p>
+                  </div>
+                ` : ''}
+
+                ${sharedPost ? `
+                  <div onclick="if (window.innerWidth < 768) setMobileTab('feed');" class="mb-1.5 p-2.5 rounded-xl bg-black/25 border border-white/15 cursor-pointer">
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold mb-1">
+                      <span>⚡</span>
+                      <span>@${escapeHtml(sharedAuthor?.handle || 'user')}</span>
+                    </div>
+                    ${sharedPost.content ? `<p class="text-xs opacity-95 line-clamp-3">${escapeHtml(sharedPost.content)}</p>` : ''}
+                    ${sharedPost.media_url && sharedPost.media_type !== 'video' ? `<img src="${escapeHtml(sharedPost.media_url)}" class="mt-1.5 max-h-32 w-full object-cover rounded-lg" />` : ''}
+                  </div>
+                ` : ''}
+
+                ${m.media_url && mediaType === 'image' ? `
+                  <img onclick="openMediaLightbox('${escapeHtml(m.media_url)}', 'image', 'Photo')" src="${escapeHtml(m.media_url)}" class="max-h-60 rounded-xl mb-1 object-cover cursor-pointer hover:opacity-95" />
+                ` : ''}
+
+                ${m.media_url && mediaType === 'video' ? `
+                  <div class="relative mb-1">
+                    <video src="${escapeHtml(m.media_url)}" class="max-h-60 rounded-xl object-cover" controls playsinline></video>
+                    <button type="button" onclick="openMediaLightbox('${escapeHtml(m.media_url)}', 'video', 'Video')" class="mt-1 text-[11px] underline opacity-90">Fullscreen / Save Video</button>
+                  </div>
+                ` : ''}
+
+                ${m.media_url && mediaType === 'audio' ? `
+                  <div class="flex items-center gap-2 py-1">
+                    <span class="text-base">🎤</span>
+                    <audio src="${escapeHtml(m.media_url)}" controls class="h-8 max-w-[210px]"></audio>
+                  </div>
+                ` : ''}
+
+                ${m.content ? `<p class="leading-relaxed break-words">${escapeHtml(m.content)}</p>` : ''}
+                <p class="text-[10px] font-mono mt-1 text-right ${mine ? 'text-emerald-100' : 'text-slate-400'}">
+                  ${formatTime(m.created_at)} ${receipt}
+                </p>
+              </div>
+
+              ${!mine ? `
+                <div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
+                  <button type="button" onclick="toggleReactionPicker('${m.id}')" title="React" class="text-xs text-slate-400 hover:text-amber-400 px-1">😊</button>
+                  <button type="button" onclick="setReplyQuote('${m.id}')" title="Reply" class="text-xs text-slate-400 hover:text-emerald-400 px-1">↩</button>
+                </div>
+              ` : ''}
             </div>
+
+            ${state.openReactionPickerMsgId === m.id ? `
+              <div class="mt-1 px-2 py-1 rounded-full bg-obsidian-900 border border-obsidian-700 shadow-lg flex items-center gap-1.5 z-10">
+                ${quickEmojis.map(em => `<button type="button" onclick="toggleMessageReaction('${m.id}', '${em}')" class="hover:scale-125 transition text-sm">${em}</button>`).join('')}
+              </div>
+            ` : ''}
+
+            ${reactionBadges ? `<div class="flex flex-wrap gap-1 mt-1">${reactionBadges}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -1970,11 +2562,15 @@
       const input = document.getElementById('message-input');
       const content = input.value.trim();
       const file = state.pendingDmFile;
+      const mediaType = state.pendingDmMediaType;
       if ((!content && !file) || !state.me || !state.activeChatUserId) return;
 
       const fromFeed = !iAddedThem(state.activeChatUserId) && state.chatSource === 'feed';
+      const replyId = state.replyToMessage?.id || null;
+
       input.value = '';
-      clearDmImage();
+      clearDmMedia();
+      clearReplyQuote();
       markUserTypingOrComposing(false);
 
       let mediaUrl = null;
@@ -1986,8 +2582,10 @@
       const { error } = await sb.from('messages').insert({
         sender_id: state.me.id,
         receiver_id: state.activeChatUserId,
-        content,
+        content: content || '',
         media_url: mediaUrl,
+        media_type: mediaUrl ? mediaType : 'none',
+        reply_to_id: replyId,
         from_feed: fromFeed
       });
 
@@ -1999,7 +2597,7 @@
       }
     }
 
-    // FEED, HASHTAGS, COMMENTS & DELETE OWN POST
+    // FEED, HASHTAGS, POLLS, COMMENTS & MEDIA LIGHTBOX
     function updatePostCharCount() {
       const inp = document.getElementById('post-input');
       if (inp) document.getElementById('post-char-count').textContent = `${inp.value.length} / 280`;
@@ -2026,7 +2624,16 @@
       const input = document.getElementById('post-input');
       const content = input.value.trim();
       const file = state.pendingPostFile;
-      if ((!content && !file) || !state.me) return;
+      const mediaType = state.pendingPostMediaType;
+
+      const pollOpts = ['poll-opt-1', 'poll-opt-2', 'poll-opt-3', 'poll-opt-4']
+        .map(id => document.getElementById(id).value.trim())
+        .filter(Boolean);
+
+      if ((!content && !file && pollOpts.length < 2) || !state.me) {
+        if (pollOpts.length === 1) alert('Please enter at least 2 options for a poll.');
+        return;
+      }
 
       const btn = document.getElementById('post-submit-btn');
       btn.disabled = true;
@@ -2034,7 +2641,7 @@
       let mediaUrl = null;
       if (file) {
         mediaUrl = await uploadMediaFile(file);
-        if (!mediaUrl && !content) {
+        if (!mediaUrl && !content && pollOpts.length < 2) {
           btn.disabled = false;
           return;
         }
@@ -2042,8 +2649,10 @@
 
       const { error } = await sb.from('posts').insert({
         author_id: state.me.id,
-        content,
-        media_url: mediaUrl
+        content: content || '',
+        media_url: mediaUrl,
+        media_type: mediaUrl ? mediaType : 'none',
+        poll_options: pollOpts.length >= 2 ? pollOpts : null
       });
 
       btn.disabled = false;
@@ -2053,7 +2662,8 @@
       }
 
       input.value = '';
-      clearPostImage();
+      clearPostMedia();
+      togglePollBuilder(false);
       markUserTypingOrComposing(false);
       updatePostCharCount();
       await refreshAllData(state.me.id, true);
@@ -2155,6 +2765,36 @@
       const isMe = state.me && author.id === state.me.id;
       const canDelete = isMe || Boolean(state.me?.is_admin);
       const msgSource = iAddedThem(author.id) ? 'contact' : 'feed';
+      const postMediaType = post.media_type || (post.media_url ? 'image' : 'none');
+
+      // Poll rendering
+      let pollHtml = '';
+      if (Array.isArray(post.poll_options) && post.poll_options.length >= 2) {
+        const votesMap = post.poll_votes || {};
+        const voteValues = Object.values(votesMap);
+        const totalVotes = voteValues.length;
+        const myVote = state.me ? votesMap[state.me.id] : undefined;
+
+        pollHtml = `
+          <div class="mt-2.5 space-y-1.5">
+            ${post.poll_options.map((opt, idx) => {
+              const count = voteValues.filter(v => v === idx).length;
+              const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+              const isChosen = myVote === idx;
+              return `
+                <button type="button" onclick="voteOnPulsePoll('${post.id}', ${idx})" class="w-full relative overflow-hidden px-3 py-2 rounded-xl border text-left text-xs transition ${isChosen ? 'border-emerald-400 bg-emerald-500/10' : 'border-slate-200 dark:border-obsidian-700 bg-slate-100/60 dark:bg-obsidian-850/70 hover:border-emerald-500/50'}">
+                  <div class="absolute inset-y-0 left-0 bg-emerald-500/20 transition-all" style="width: ${pct}%"></div>
+                  <div class="relative flex items-center justify-between gap-2">
+                    <span class="font-medium ${isChosen ? 'text-emerald-300 font-semibold' : ''}">${escapeHtml(opt)} ${isChosen ? '✓' : ''}</span>
+                    <span class="font-mono text-[11px] text-slate-400">${pct}%</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+            <p class="text-[11px] font-mono text-slate-400">${totalVotes} vote${totalVotes === 1 ? '' : 's'}</p>
+          </div>
+        `;
+      }
 
       return `
         <article class="p-4 hover:bg-slate-50/60 dark:hover:bg-obsidian-850/40 transition">
@@ -2177,7 +2817,19 @@
               </div>
 
               ${post.content ? `<p class="text-sm mt-1.5 leading-relaxed whitespace-pre-wrap break-words">${formatPostTextWithHashtags(post.content)}</p>` : ''}
-              ${post.media_url ? `<img src="${escapeHtml(post.media_url)}" class="mt-2 max-h-64 w-full object-cover rounded-2xl border border-slate-200 dark:border-obsidian-800" />` : ''}
+
+              ${post.media_url && postMediaType === 'image' ? `
+                <img onclick="openMediaLightbox('${escapeHtml(post.media_url)}', 'image', '@${escapeHtml(author.handle)}')" src="${escapeHtml(post.media_url)}" class="mt-2 max-h-64 w-full object-cover rounded-2xl border border-slate-200 dark:border-obsidian-800 cursor-pointer hover:opacity-95" />
+              ` : ''}
+
+              ${post.media_url && postMediaType === 'video' ? `
+                <div class="mt-2">
+                  <video src="${escapeHtml(post.media_url)}" class="max-h-64 w-full object-cover rounded-2xl border border-slate-200 dark:border-obsidian-800" controls playsinline></video>
+                  <button type="button" onclick="openMediaLightbox('${escapeHtml(post.media_url)}', 'video', '@${escapeHtml(author.handle)}')" class="mt-1 text-[11px] text-emerald-400 hover:underline">Open Fullscreen / Save Video</button>
+                </div>
+              ` : ''}
+
+              ${pollHtml}
 
               <div class="flex items-center justify-between mt-3 pt-1 text-xs text-slate-400">
                 <button onclick="toggleInteraction('${post.id}', 'like')" class="flex items-center gap-1 hover:text-rose-400 transition ${likedByMe ? 'text-rose-400 font-semibold' : ''}">
@@ -2192,11 +2844,15 @@
                   <span>💬</span>
                   <span>${comments.length}</span>
                 </span>
+                <button type="button" onclick="openShareDmModal('${post.id}')" title="Share Pulse into a DM" class="flex items-center gap-1 hover:text-sky-400 transition">
+                  <span>↗</span>
+                  <span class="text-[11px]">Share</span>
+                </button>
                 ${!isMe ? `
                   <button onclick="openChatWith('${author.id}', '${msgSource}')" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 font-medium transition">
-                    Message
+                    DM
                   </button>
-                ` : '<span></span>'}
+                ` : ''}
               </div>
 
               ${comments.length > 0 ? `
@@ -2282,13 +2938,9 @@
             <span>${escapeHtml(user.display_name)}</span>
             ${renderVerifiedBadge(user.verified_tier)}
           </h4>
-          <p class="text-xs text-slate-400 mt-0.5">@${escapeHtml(user.handle)} • ${escapeHtml(user.gender || 'Prefer not to say')}</p>
+          <p class="text-xs text-emerald-400 font-mono mt-0.5">@${escapeHtml(user.handle)}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(user.gender || 'Prefer not to say')}</p>
           <p class="text-xs text-slate-500 dark:text-slate-300 mt-3 max-w-xs mx-auto">${escapeHtml(user.about || 'Hey there! I am using PulseChat.')}</p>
-
-          <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-obsidian-850 text-xs font-mono">
-            <span>📞</span>
-            <span>${(isMe || mutual) && user.phone_number ? escapeHtml(user.phone_number) : 'Phone hidden unless mutual contact'}</span>
-          </div>
 
           <div class="mt-4 flex flex-wrap justify-center gap-2">
             ${isMe ? `
@@ -2296,7 +2948,7 @@
                 Edit Profile & Photo
               </button>
               <button onclick="requestPushNotificationPermission(true)" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-400 text-xs font-semibold">
-                Enable Phone Alerts
+                Enable Push Alerts
               </button>
               ${state.me?.is_admin ? `
                 <button onclick="closeProfileDrawer(); openAdminModal()" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 text-xs font-semibold">
@@ -2314,12 +2966,12 @@
                 Message
               </button>
               ${!iAdded && !blockedByMe ? `
-                <button onclick="addContactById('${user.id}')" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-400 text-xs font-semibold">
-                  + Add Contact
+                <button onclick="addFriendById('${user.id}')" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-400 text-xs font-semibold">
+                  + Follow
                 </button>
               ` : (!blockedByMe ? `
                 <span class="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 text-xs font-semibold">
-                  ${mutual ? '✓ Mutual Contact' : '✓ Contact Added'}
+                  ${mutual ? '✓ Mutual' : '✓ Following'}
                 </span>
               ` : '')}
               <button onclick="toggleMuteUser('${user.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-300 text-xs font-semibold">
